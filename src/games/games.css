@@ -1,0 +1,115 @@
+.frame.playing { max-width: 780px; padding-bottom: calc(var(--safe-foot) + 8px); }
+.playing .top { min-height: 68px; }
+.game-heading { gap: 12px; }
+.game-heading h1 { font-size: clamp(16px, 4.5vw, 22px); letter-spacing: -.035em; line-height: 1.15; font-weight: 750; }
+.game-heading small { display: block; font-size: 13px; font-weight: 600; color: var(--cp-text-muted); margin-top: 2px; }
+.play-stage {
+  --usable: calc(100svh - var(--safe-top) - var(--safe-foot));
+  --board: min(100%, 500px, max(236px, var(--usable) - 265px));
+  --cp-field: color-mix(in srgb, var(--cp-success) 14%, var(--cp-surface));
+  --cp-sun: color-mix(in srgb, var(--cp-warning) 17%, var(--cp-surface));
+  --cp-cloud: color-mix(in srgb, var(--cp-link) 14%, var(--cp-surface));
+  width: min(100%, 560px);
+  margin-inline: auto;
+  padding-top: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "status" "board" "tools";
+  gap: 16px;
+  justify-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.status {
+  grid-area: status;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  width: var(--board);
+  min-height: 32px;
+  font-weight: 650;
+  font-size: clamp(14px, 4vw, 17px);
+}
+.status > span { display: inline-flex; gap: 6px; align-items: center; }
+.status svg { color: var(--cp-accent); height: 20px; width: 20px; }
+.status .earned { color: var(--cp-accent); }
+.board {
+  grid-area: board;
+  width: var(--board);
+  position: relative;
+  aspect-ratio: 1;
+  container-type: inline-size;
+  align-self: center;
+  border-radius: 16px;
+  background: var(--cp-surface);
+  box-shadow: var(--cp-card-shadow);
+  touch-action: none;
+  overflow: hidden;
+}
+.board > svg { width: 100%; height: 100%; }
+.board :focus-visible { outline-offset: -3px; }
+.tools {
+  grid-area: tools;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+.tools p { font-size: 15px; line-height: 1.3; color: var(--cp-text-muted); }
+.tools p strong { color: var(--cp-text); }
+.arrows { display: grid; grid-template-columns: repeat(4, minmax(48px, 68px)); gap: 8px; }
+.arrows button, .key {
+  display: grid;
+  place-items: center;
+  min-height: 52px;
+  color: var(--cp-accent);
+  background: var(--cp-surface);
+  box-shadow: var(--cp-card-shadow);
+  border: 1px solid var(--cp-line);
+}
+.arrows button svg { width: 28px; height: 28px; }
+.arrows button:active, .key:active, .key[aria-pressed="true"] { color: var(--cp-accent-fg); background: var(--cp-accent); }
+.board-grid { display: grid; height: 100%; width: 100%; }
+.mini { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 12px; }
+.mini svg { height: 18px; width: 18px; }
+.tool-line { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; align-items: center; }
+.help-glow { box-shadow: inset 0 0 0 3px var(--cp-warning); }
+.bump { animation: bump .26s ease-out; }
+@keyframes bump { 0% { scale: .84; } 55% { scale: 1.08; } 100% { scale: 1; } }
+@keyframes shake { 20%, 60% { translate: -3px; } 40%, 80% { translate: 3px; } }
+@media (max-width: 440px) {
+  .frame.playing { --gutter: 12px; }
+  .game-heading { gap: 8px; }
+  .playing .top-actions { gap: 4px; }
+}
+@media (max-width: 370px) {
+  .playing .top { gap: 4px; }
+  .game-heading { gap: 4px; }
+  .game-heading h1 { font-size: 15px; }
+  .game-heading small { font-size: 12px; }
+}
+@media (max-height: 730px) {
+  .play-stage { gap: 8px; padding-top: 4px; --board: min(100%, max(236px, var(--usable) - 218px)); }
+  .playing .top { min-height: 56px; }
+  .tools { gap: 8px; }
+  .tools p { font-size: 14px; }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  .frame.playing { --gutter: 12px; }
+  .play-stage {
+    --board: min(100%, max(190px, var(--usable) - 78px));
+    width: 100%;
+    grid-template-columns: minmax(0, 1.1fr) minmax(212px, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "board status" "board tools";
+    column-gap: 16px;
+  }
+  .play-stage .status { width: 100%; justify-content: space-around; font-size: 14px; }
+  .play-stage .tools { align-self: center; }
+  .arrows { gap: 6px; }
+}

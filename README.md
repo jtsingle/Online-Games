@@ -1,0 +1,77 @@
+# Online Games
+
+[Play on GitHub Pages](https://jtsingle.github.io/Online-Games/) · [Deployment status](https://github.com/jtsingle/Online-Games/actions/workflows/pages.yml)
+
+Eighteen original browser games in one touch-first arcade. Open the link in Safari or Chrome. To keep it on your home screen, choose **Share → Add to Home Screen** on iPhone or **⋮ → Add to Home screen** on Android.
+
+## [Car games](https://jtsingle.github.io/Online-Games/#cars)
+
+The simplest modes use picture cues and let the player take their time.
+
+| Game | How to start |
+| --- | --- |
+| [Star Drive](https://jtsingle.github.io/Online-Games/#drive) | Tap a lane or follow the arrows. Cruise mode waits for the driver. |
+| [Car Wash](https://jtsingle.github.io/Online-Games/#wash) | Rub the spots or tap them. Spray, soap, scrub and dry eight cars. |
+| [Build a Car](https://jtsingle.github.io/Online-Games/#garage) | Fit the wheels, windows and headlight, pick colors and a sticker, then take a test drive. |
+| [Color Parking](https://jtsingle.github.io/Online-Games/#park) | Trace paths to the matching spaces in 12 parking lots. |
+| [Monster Truck Hills](https://jtsingle.github.io/Online-Games/#truck) | Jump through the flags. Gentle mode waits at each ramp. |
+| [Delivery Van](https://jtsingle.github.io/Online-Games/#delivery) | Match a parcel to a house using pictures. Try Memory for a challenge. |
+
+## Pick a game
+
+| Game | How to start |
+| --- | --- |
+| [Animal Pairs](https://jtsingle.github.io/Online-Games/#pairs) | Peek at the cards or rely on memory. Six boards grow from 3 to 12 pairs. |
+| [Orchard Snake](https://jtsingle.github.io/Online-Games/#snake) | Swipe or use the arrows. Play 24 orchards in Gentle or Classic, or try Endless. |
+| [Brick Bounce](https://jtsingle.github.io/Online-Games/#bricks) | Launch, then slide the paddle. Stars widen it and hearts add lives. Clear 24 layouts. |
+| [Maze Trail](https://jtsingle.github.io/Online-Games/#maze) | Guide the fox to a star. Explorer offers footprints and hints. |
+| [Bubble Garden](https://jtsingle.github.io/Online-Games/#bubbles) | Pop touching shapes with unlimited or limited moves. |
+| [Picture Puzzles](https://jtsingle.github.io/Online-Games/#jigsaw) | Drag each piece or tap it and its space. Twelve pictures, three sizes. |
+| [Dots & Boxes](https://jtsingle.github.io/Online-Games/#dots) | Tap a line. Closing a box earns another turn. Play a friend or the computer. |
+| [Four in a Row](https://jtsingle.github.io/Online-Games/#four) | Take turns on one phone or play against either computer difficulty. |
+| [Cloud Hop](https://jtsingle.github.io/Online-Games/#runner) | Jump or double jump for stars. Gentle mode has unlimited rescues. |
+| [Number Merge](https://jtsingle.github.io/Online-Games/#numbers) | Combine equal tiles. Choose a target from 32 to 4096. |
+| [Mini Sudoku](https://jtsingle.github.io/Online-Games/#sudoku) | Start with fruit on a 4×4 board, or try 6×6 and 9×9 with notes. |
+| [Word Hunt](https://jtsingle.github.io/Online-Games/#words) | Drag across a word or tap its ends. Twelve themes and three difficulties. |
+
+Select a game card to choose its mode. Tap the level row to pick a level. During play, the pause menu lets you restart, change options or return home. The speaker mutes everything; the gear controls music, effects and reduced motion separately. Sound starts after interaction, not on page load.
+
+Favorites, settings, completed levels, next level and applicable best scores use browser storage. A reload starts a fresh round; it does not restore a half-played board. Progress is shared on that browser and site only. Changing devices, browsers or hosting domains does not transfer it. Clearing site data removes it.
+
+The static app has no user accounts, chat, ads, in-app purchases or analytics. All art is bundled, and the music and sound effects are synthesized locally. The hosting provider still handles web requests and may log visits.
+
+## Run locally
+
+Use Node.js 24 and the pnpm version in [package.json](./package.json).
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+```sh
+pnpm lint
+pnpm test
+pnpm build
+pnpm exec playwright install chromium webkit
+pnpm test:browser
+```
+
+The browser tests open a local production preview in isolated phone-sized contexts. They do not replace tests on physical phones. To test a deployment, set `ARCADE_URL` to its full HTTPS URL before running `pnpm test:browser`.
+
+## Publishing
+
+GitHub Pages is the primary host. In **Settings → Pages** the source is **GitHub Actions**. The [workflow](./.github/workflows/pages.yml) checks, builds and deploys `main`. Only the generated `dist` directory goes to the site. The relative Vite base also supports hosting at the root of a domain.
+
+### Optional Cloudflare Pages setup
+
+1. Sign into [Cloudflare Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages) on the free plan. Select **Create application → Pages → Import an existing Git repository**.
+2. Connect GitHub and limit the app's access to **jtsingle/Online-Games**. Select that repository.
+3. Set the production branch to `main`, build command to `pnpm build`, output directory to `dist`, and leave the root directory at the repository root. Use Node.js `24` and pnpm `10.34.9` if asked. No API keys or backend are needed.
+4. Select **Save and Deploy**. Test the assigned `pages.dev` address on your phone. GitHub Pages continues to work independently.
+
+[Cloudflare setup guide](https://developers.cloudflare.com/pages/get-started/git-integration/) · [Free plan limits](https://developers.cloudflare.com/pages/platform/limits/)
+
+## Adding another game
+
+Implement a component with the [play props](./src/model.ts) under [src/games](./src/games). Respect `paused`, call `finish` once, and use the shared [audio](./src/audio.ts) cues. Register a local WebP cover in [art.ts](./src/art.ts) and add the game, instructions and modes to [library.ts](./src/library.ts). Keep the ID stable because saved progress and links use it.

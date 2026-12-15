@@ -1,0 +1,172 @@
+import type { Game } from './model'
+import { Pairs } from './games/Pairs'
+import { Snake } from './games/Snake'
+import { Bricks } from './games/Bricks'
+import { Maze } from './games/Maze'
+import { Bubbles } from './games/Bubbles'
+import { Jigsaw } from './games/Jigsaw'
+import { Dots } from './games/Dots'
+import { Four } from './games/Four'
+import { Runner } from './games/Runner'
+import { Numbers } from './games/Numbers'
+import { Sudoku } from './games/Sudoku'
+import { Words } from './games/Words'
+import { pairCounts, targets } from './games/puzzles'
+import { wordThemes } from './games/wordSearch'
+import { pictures } from './art'
+import { StarDrive } from './games/cars/StarDrive'
+import { CarWash } from './games/cars/CarWash'
+import { Garage } from './games/cars/Garage'
+import { Parking } from './games/cars/Parking'
+import { Truck } from './games/cars/Truck'
+import { Delivery } from './games/cars/Delivery'
+
+export const featured: Game = {
+  id: 'snake', name: 'Orchard Snake', group: 'Arcade', tag: '24 levels', Play: Snake,
+  how: 'Swipe or use the arrows to guide the snake to the apples. Avoid the stones and your tail.',
+  modes: [
+    { name: 'Gentle', levels: 24, help: 'Slow and friendly. Edges wrap around. If you bump into something, just turn.' },
+    { name: 'Classic', levels: 24, help: 'Watch the edges! You have three hearts in each orchard.' },
+    { name: 'Endless', levels: 1, help: 'One heart. The snake gets faster as you eat. Beat your best score!' },
+  ],
+  levelLabel: level => ['Apple Grove', 'River Bend', 'Hilltop Farm', 'Golden Valley'][Math.floor((level - 1) / 6)],
+}
+
+export const carFeature: Game = {
+  id: 'drive', name: 'Star Drive', group: 'Cars', tag: '12 roads', Play: StarDrive,
+  how: 'Steer to the stars with the arrows or tap a lane on the road.',
+  modes: [
+    { name: 'Cruise', levels: 12, help: 'The stars wait until you reach them. Follow the glowing arrow.' },
+    { name: 'Rally', levels: 12, help: 'Pick up speed and steer in time. You can miss two stars.' },
+  ],
+}
+
+export const games: Game[] = [
+  {
+    id: 'pairs', name: 'Animal Pairs', group: 'Puzzles', tag: 'Memory', Play: Pairs,
+    how: 'Tap two cards to turn them over. Find all the matching animals.',
+    modes: [
+      { name: 'Peek', levels: 6, help: 'See the animals first. Peek again whenever you like.' },
+      { name: 'Memory', levels: 6, help: 'No peeking. Try to finish in as few turns as possible.' },
+    ],
+    levelLabel: level => `${pairCounts[level - 1]} pairs`,
+  },
+  carFeature,
+  {
+    id: 'bricks', name: 'Brick Bounce', group: 'Arcade', tag: '24 levels', Play: Bricks,
+    how: 'Drag anywhere to slide the paddle. Bounce the ball to clear every brick. Catch falling stars and hearts!',
+    modes: [
+      { name: 'Gentle', levels: 24, help: 'A wide paddle, a slower ball and five hearts.' },
+      { name: 'Classic', levels: 24, help: 'A faster ball and three hearts. Striped bricks need two hits.' },
+    ],
+  },
+  {
+    id: 'wash', name: 'Car Wash', group: 'Cars', tag: '8 muddy cars', Play: CarWash,
+    how: 'Rub the spots with your finger. Spray, soap, scrub and dry until the car shines.',
+    modes: [{ name: 'Sparkle', levels: 8, help: 'The next tool appears automatically. You can tap the spots too.' }],
+  },
+  {
+    id: 'maze', name: 'Maze Trail', group: 'Puzzles', tag: '18 mazes', Play: Maze,
+    how: 'Help the fox reach the star. Swipe, follow the path with the arrows, or tap a nearby square.',
+    modes: [
+      { name: 'Explorer', levels: 18, help: 'Follow your footprints. Tap Hint for the next step.' },
+      { name: 'Scout', levels: 18, help: 'No footprints or hints. Can you find your own way?' },
+    ],
+  },
+  {
+    id: 'bubbles', name: 'Bubble Garden', group: 'Puzzles', tag: '18 levels', Play: Bubbles,
+    how: 'Pop groups of two or more matching bubbles. They must touch side to side or up and down.',
+    modes: [
+      { name: 'Relaxed', levels: 18, help: 'As many turns as you like. Look for the biggest groups.' },
+      { name: 'Challenge', levels: 18, help: 'Reach the target before you run out of moves.' },
+    ],
+  },
+  {
+    id: 'garage', name: 'Build a Car', group: 'Cars', tag: '6 car kits', Play: Garage,
+    how: 'Tap the parts to snap them on, or drag them to the matching outlines. Choose a paint and a sticker.',
+    modes: [{ name: 'Workshop', levels: 6, help: 'When your car is ready, take it on a three-star test drive!' }],
+  },
+  {
+    id: 'runner', name: 'Cloud Hop', group: 'Arcade', tag: '12 levels', Play: Runner,
+    how: 'Tap to leap from cloud to cloud. Tap once more in midair to jump higher and catch the stars.',
+    modes: [
+      { name: 'Gentle', levels: 12, help: 'Wide clouds and unlimited rescues. Collect every star you need.' },
+      { name: 'Classic', levels: 12, help: 'The wind picks up, the clouds get smaller and you have three hearts.' },
+    ],
+  },
+  {
+    id: 'jigsaw', name: 'Picture Puzzles', group: 'Puzzles', tag: '12 pictures', Play: Jigsaw,
+    how: 'Drag a piece into its spot or tap a piece and then a space. Tap Preview to see the picture.',
+    modes: [2, 3, 4].map(n => ({
+      name: `${n * n} pieces`, levels: pictures.length, help: 'A new picture at each level. Take as long as you like.',
+    })),
+  },
+  {
+    id: 'four', name: 'Four in a Row', group: 'For two', tag: '1 or 2 players', Play: Four,
+    how: 'Tap a column to drop a disc. Connect four across, down or diagonally to win.',
+    modes: [
+      { name: 'Two players', levels: 1, help: 'Take turns on this device.' },
+      { name: 'Easy', levels: 1, help: 'Play against a friendly computer. You go first.' },
+      { name: 'Tricky', levels: 1, help: 'The computer plans several moves ahead.' },
+    ],
+  },
+  featured,
+  {
+    id: 'park', name: 'Color Parking', group: 'Cars', tag: '12 parking lots', Play: Parking,
+    how: 'Draw from a car to the spot with the same picture. No crossing paths. Tap one square at a time if you prefer.',
+    modes: [
+      { name: 'Follow', levels: 12, help: 'Follow the dotted lines. The next spot lights up.' },
+      { name: 'Free path', levels: 12, help: 'Choose your own routes. Tap a starting space to redraw that path.' },
+    ],
+  },
+  {
+    id: 'dots', name: 'Dots & Boxes', group: 'For two', tag: '1 or 2 players', Play: Dots,
+    how: 'Tap between two dots to draw a line. Finish a box to claim it and take another turn. Most boxes wins!',
+    modes: [
+      { name: 'Two players', levels: 3, help: 'Take turns on this device.' },
+      { name: 'Computer', levels: 3, help: 'You go first. Watch out for chains of boxes!' },
+    ],
+    levelLabel: level => `${(level + 1) ** 2} boxes`,
+  },
+  {
+    id: 'truck', name: 'Monster Truck Hills', group: 'Cars', tag: '12 tracks', Play: Truck,
+    how: 'Tap to jump over the dirt hills and grab the flags.',
+    modes: [
+      { name: 'Gentle', levels: 12, help: 'The truck waits at every ramp. Tap when the arrow lights up.' },
+      { name: 'Turbo', levels: 12, help: 'Time your own jumps. Three missed flags end the run.' },
+    ],
+  },
+  {
+    id: 'numbers', name: 'Number Merge', group: 'Puzzles', tag: '8 targets', Play: Numbers,
+    how: 'Swipe to slide all the tiles. Equal neighbors add together. Reach the target before the board fills up.',
+    modes: [{ name: 'Targets', levels: targets.length, help: 'Start at 32 or pick a bigger challenge. Undo your last move if needed.' }],
+    levelLabel: level => `Make ${targets[level - 1]}`,
+  },
+  {
+    id: 'sudoku', name: 'Mini Sudoku', group: 'Puzzles', tag: '3 board sizes', Play: Sudoku,
+    how: 'Use each symbol once in every row, column and outlined box. Tap a space, then a symbol.',
+    modes: [
+      { name: '4 × 4', levels: 12, help: 'Learn with four different fruits.' },
+      { name: '6 × 6', levels: 12, help: 'Use numbers 1 to 6 in boxes of two rows and three columns.' },
+      { name: '9 × 9', levels: 12, help: 'Use numbers 1 to 9. Make pencil notes while you work.' },
+    ],
+  },
+  {
+    id: 'delivery', name: 'Delivery Van', group: 'Cars', tag: '10 routes', Play: Delivery,
+    how: 'Look at the picture on the van. Tap the house with the same picture to deliver its parcel.',
+    modes: [
+      { name: 'Match', levels: 10, help: 'All the pictures stay visible. Take as long as you need.' },
+      { name: 'Memory', levels: 10, help: 'The pictures hide after a few seconds. Tap Peek to see them again.' },
+    ],
+  },
+  {
+    id: 'words', name: 'Word Hunt', group: 'Puzzles', tag: '12 themes', Play: Words,
+    how: 'Trace a word or tap its first and last letters. Find every word on the list.',
+    modes: [
+      { name: 'Easy', levels: wordThemes.length, help: 'Short words go right or down.' },
+      { name: 'Explorer', levels: wordThemes.length, help: 'Look across, down and diagonally.' },
+      { name: 'Expert', levels: wordThemes.length, help: 'Words can run in all eight directions, even backwards.' },
+    ],
+    levelLabel: level => wordThemes[level - 1].theme,
+  },
+]

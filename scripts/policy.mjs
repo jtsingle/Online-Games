@@ -1,0 +1,22 @@
+import { createHash } from 'node:crypto'
+import { readFile, writeFile } from 'node:fs/promises'
+
+// Pages serves the meta policy; Cloudflare can also send response headers.
+const page = new URL('../dist/index.html', import.meta.url)
+const html = await readFile(page, 'utf8')
+const theme = html.match(/<script>([\s\S]*?)<\/script>/)?.[1]
+if (!theme?.includes('clawpilotTheme')) throw new Error('Could not hash the theme script')
+const hash = createHash('sha256').update(theme.replaceAll('\r\n', '\n')).digest('base64')
+const policy = [
+  "default-src 'self'", `script-src 'self' 'sha256-${hash}'`,
+  "style-src 'self' 'unsafe-inline'", "img-src 'self' data:",
+  "object-src 'none'", "base-uri 'none'", "form-action 'none'",
+].join('; ')
+const meta = `<meta http-equiv="Content-Security-Policy" content="${policy}">`
+await writeFile(page, html.replace('<head>', `<head>\n    ${meta}`))
+await writeFile(new URL('_headers', page), `/*
+  Content-Security-Policy: ${policy}; frame-ancestors 'none'
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+`)

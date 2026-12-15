@@ -1,0 +1,117 @@
+import { useRef, useState, type PointerEvent } from 'react'
+import { Bolt, CarFront, Check, Heart, Leaf, Star, Wrench } from 'lucide-react'
+import { audio } from '../../audio'
+import type { PlayProps } from '../../model'
+import { SideCar, Wheel } from './Vehicles'
+import { StarDrive } from './StarDrive'
+
+const targets = [[92, 199], [256, 199], [170, 106], [301, 157]]
+const names = ['Back wheel', 'Front wheel', 'Windows', 'Headlight']
+const paints = ['danger', 'warning', 'success', 'link', 'accent']
+const paintNames = ['Red', 'Gold', 'Green', 'Blue', 'Rose']
+const stickers = [Star, Heart, Leaf, Bolt]
+const stickerNames = ['Star', 'Heart', 'Leaf', 'Bolt']
+
+function Part({ part }: { part: number }) {
+  return (
+    <svg viewBox="0 0 84 72" aria-hidden>
+      {part < 2 ? <Wheel x={42} y={36} radius={28} /> : part === 2 ? (
+        <g stroke="var(--cp-ink)" strokeWidth="3">
+          <path d="M5 48Q12 24 35 24H53Q68 24 78 48Z" fill="var(--cp-glass)" />
+          <path d="M42 24V48" />
+        </g>
+      ) : (
+        <g>
+          <circle cx="42" cy="36" r="21" fill="var(--cp-warning)" stroke="var(--cp-ink)" strokeWidth="3" />
+          <circle cx="34" cy="30" r="7" fill="var(--cp-paper)" />
+        </g>
+      )}
+    </svg>
+  )
+}
+
+export function Garage(props: PlayProps) {
+  const { level, paused } = props
+  const [parts, fit] = useState<number[]>([])
+  const [color, paint] = useState((level + 1) % paints.length)
+  const [sticker, stick] = useState((level - 1) % stickers.length)
+  const [driving, drive] = useState(false)
+  const [held, hold] = useState<{ part: number; x: number; y: number }>()
+  const [miss, setMiss] = useState(false)
+  const board = useRef<HTMLDivElement>(null)
+  const start = useRef([0, 0])
+  const done = parts.length === 4
+  const finish = `var(--cp-${paints[color]})`
+  if (driving) return <StarDrive {...props} paint={finish} sticker={sticker} testDrive />
+
+  function snap(part: number) {
+    if (paused || parts.includes(part)) return
+    audio.play(parts.length === 3 ? 'horn' : 'bolt')
+    fit([...parts, part])
+    setMiss(false)
+  }
+  function release(event: PointerEvent, part: number) {
+    hold(undefined)
+    if (Math.hypot(event.clientX - start.current[0], event.clientY - start.current[1]) < 10) {
+      snap(part)
+      return
+    }
+    if (!board.current) return
+    const rect = board.current.getBoundingClientRect()
+    const x = (event.clientX - rect.left) / rect.width * 360
+    const y = (event.clientY - rect.top) / rect.height * 270
+    const slot = targets.findIndex(([sx, sy], i) =>
+      !parts.includes(i) && (part === i || (part < 2 && i < 2)) && Math.hypot(x - sx, y - sy) < 55)
+    if (slot >= 0) snap(slot)
+    else { setMiss(true); audio.play('bump') }
+  }
+  return (
+    <>
+      <div className="status"><span><Wrench />{parts.length} / 4 parts</span><span>{level % 2 ? 'Coupe' : 'Wagon'}</span></div>
+      <div ref={board} className="board car-scene garage-bay">
+        <svg viewBox="0 0 360 270" aria-hidden>
+          <path d="M0 185H360V270H0Z" fill="var(--cp-border-strong)" opacity=".23" />
+          <path d="M20 36H340M20 55H340" stroke="var(--cp-border-strong)" strokeWidth="4" strokeDasharray="3 12" opacity=".4" />
+          <ellipse cx="180" cy="231" rx="143" ry="13" fill="var(--cp-ink)" opacity=".18" />
+          <SideCar paint={finish} shape={sticker} parts={parts} wagon={level % 2 === 0} />
+        </svg>
+      </div>
+      <div className="tools car-scene">
+        {!done ? <>
+          <div className="parts" data-game="">
+            {names.map((name, i) => (
+              <button key={name} className="key" aria-label={`Fit ${name}`} disabled={parts.includes(i)}
+                onPointerDown={event => {
+                  if (!event.isPrimary) return
+                  event.currentTarget.setPointerCapture(event.pointerId)
+                  start.current = [event.clientX, event.clientY]
+                }} onPointerMove={event => {
+                  if (event.currentTarget.hasPointerCapture(event.pointerId)) hold({ part: i, x: event.clientX, y: event.clientY })
+                }} onPointerUp={event => release(event, i)} onPointerCancel={() => hold(undefined)}
+                onClick={event => { if (!event.detail) snap(i) }}>
+                {parts.includes(i) ? <Check /> : <Part part={i} />}
+              </button>
+            ))}
+            {held && <div className="held" style={{ left: held.x, top: held.y }}><Part part={held.part} /></div>}
+          </div>
+          <p>{miss ? 'Try the matching shape, or tap a part.' : 'Tap the parts or drag them into place.'}</p>
+        </> : <>
+          <div className="paint-pots" aria-label="Paint colors" role="group">
+            {paints.map((name, i) => (
+              <button key={name} aria-label={paintNames[i]} aria-pressed={i === color} onClick={() => paint(i)}
+                style={{ background: `var(--cp-${name})` }}>{i === color && <Check />}</button>
+            ))}
+          </div>
+          <div className="tool-line">
+            {stickers.map((Icon, i) => (
+              <button key={i} className="key sticker" aria-label={`${stickerNames[i]} sticker`} aria-pressed={i === sticker} onClick={() => stick(i)}>
+                <Icon />
+              </button>
+            ))}
+          </div>
+          <button className="primary" onClick={() => { audio.play('engine'); drive(true) }}><CarFront />Test drive</button>
+        </>}
+      </div>
+    </>
+  )
+}

@@ -1,0 +1,55 @@
+.car-scene {
+  --cp-ink: var(--cp-text);
+  --cp-paper: var(--cp-surface);
+  --cp-tree: color-mix(in srgb, var(--cp-success) 68%, var(--cp-ink));
+  --cp-glass: color-mix(in srgb, var(--cp-link) 38%, var(--cp-paper));
+  --cp-dirt: color-mix(in srgb, var(--cp-warning) 46%, var(--cp-ink));
+  --cp-road: color-mix(in srgb, var(--cp-ink) 74%, var(--cp-paper));
+}
+html[data-theme="dark"] .car-scene { --cp-ink: var(--cp-accent-fg); --cp-paper: var(--cp-text); }
+.drive-board { background: var(--cp-field); }
+.steer { display: flex; gap: 20px; }
+.steer .key { width: clamp(88px, 25vw, 116px); min-height: 60px; }
+.steer .key svg { width: 36px; height: 36px; }
+.steer .key:disabled { opacity: .5; }
+.key.cue, button.hop.cue {
+  color: var(--cp-accent-fg);
+  background: var(--cp-accent);
+  outline: 3px solid var(--cp-warning);
+  outline-offset: 3px;
+  animation: pulse-hint 1s ease infinite alternate;
+}
+@keyframes pulse-hint { to { outline-offset: 0; } }
+.hills { aspect-ratio: 360 / 300; background: linear-gradient(var(--cp-glass), var(--cp-cloud) 65%); }
+button.hills:active:not(:disabled) { transform: none; }
+.wash-bay, .village { background: linear-gradient(var(--cp-glass), var(--cp-cloud) 72%); }
+.wash-bay { aspect-ratio: 360 / 288; }
+.wash-spot { position: absolute; width: max(44px, 14%); aspect-ratio: 1; translate: -50% -50%; display: grid; place-items: center; touch-action: none; }
+.wash-spot svg, .houses button svg, .parts .key svg { width: 100%; }
+.wash-steps { width: min(100%, 360px); display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.wash-steps > div { display: grid; justify-items: center; gap: 4px; font-weight: 650; font-size: 14px; padding: 12px 0; }
+.wash-steps [aria-current] { color: var(--cp-accent-fg); background: var(--cp-accent); border-radius: .625rem; }
+.garage-bay { aspect-ratio: 4 / 3; background: linear-gradient(var(--cp-sun), var(--cp-bg-elevated)); }
+.parts { width: min(100%, 360px); display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.parts button { touch-action: none; }
+.parts button:disabled { background: var(--cp-field); }
+.paint-pots { display: flex; justify-content: center; gap: 8px; }
+.paint-pots button, .sticker { min-height: 44px; width: 44px; }
+.paint-pots button { color: var(--cp-paper); border-radius: 50%; display: grid; place-items: center; }
+.paint-pots button[aria-pressed="true"] { outline: 2px solid var(--cp-text); outline-offset: 2px; }
+.lot { background: var(--cp-border); }
+.lot .board-grid { position: absolute; inset: 0; }
+.lot button { touch-action: none; }
+.lot .next-square { box-shadow: inset 0 0 0 5px var(--cp-warning); }
+.parcel { font-size: 28px; }
+.houses { position: absolute; left: 0; top: 4%; width: 100%; display: flex; justify-content: space-around; }
+.houses button { flex: 1; max-width: 29%; }
+.wrong-house { animation: shake .3s; }
+@media (orientation: portrait) and (max-height: 700px) {
+  .garage { --board: min(100%, max(210px, var(--usable) - 308px)); }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  .steer .key { width: 84px; }
+  .paint-pots { gap: 5px; }
+  .wash-steps { gap: 0; }
+}

@@ -1,0 +1,27 @@
+import pairs from './art/pairs.webp'
+import snake from './art/snake.webp'
+import bricks from './art/bricks.webp'
+import maze from './art/maze.webp'
+import bubbles from './art/bubbles.webp'
+import jigsaw from './art/jigsaw.webp'
+import dots from './art/dots.webp'
+import four from './art/four.webp'
+import runner from './art/runner.webp'
+import numbers from './art/numbers.webp'
+import sudoku from './art/sudoku.webp'
+import words from './art/words.webp'
+import orchard from './art/orchard.webp'
+import drive from './art/drive.webp'
+import wash from './art/wash.webp'
+import garage from './art/garage.webp'
+import park from './art/park.webp'
+import truck from './art/truck.webp'
+import delivery from './art/delivery.webp'
+
+export const covers = {
+  pairs, snake, bricks, maze, bubbles, jigsaw, dots, four, runner, numbers, sudoku, words,
+  drive, wash, garage, park, truck, delivery,
+}
+export const pictures = [runner, pairs, orchard, maze, bubbles, words, bricks, sudoku, numbers, dots, four, jigsaw]
+export type GameId = keyof typeof covers
+export { orchard }
