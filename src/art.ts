@@ -17,10 +17,17 @@ import garage from './art/garage.webp'
 import park from './art/park.webp'
 import truck from './art/truck.webp'
 import delivery from './art/delivery.webp'
+import race from './art/race.webp'
+import road from './art/road.webp'
+import horns from './art/horns.webp'
+import tow from './art/tow.webp'
+import traffic from './art/traffic.webp'
+import bus from './art/bus.webp'
 
 export const covers = {
   pairs, snake, bricks, maze, bubbles, jigsaw, dots, four, runner, numbers, sudoku, words,
   drive, wash, garage, park, truck, delivery,
+  race, road, horns, tow, traffic, bus,
 }
 export const pictures = [runner, pairs, orchard, maze, bubbles, words, bricks, sudoku, numbers, dots, four, jigsaw]
 export type GameId = keyof typeof covers

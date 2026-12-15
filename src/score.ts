@@ -7,6 +7,8 @@ export const cues = {
   match: [523, 659, 784], end: [440, 392, 330, 294], win: [523, 659, 784, 1046, 988, 1319],
   horn: [330, 415, 330, 415], spray: [800, 930, 710, 850], bolt: [280, 420, 560],
   engine: [130, 151, 174, 196, 220], flag: [523, 784, 1046], bell: [659, 988, 784, 1046],
+  tootDo: [262, 524], tootMi: [330, 660], tootSol: [392, 784], tootHigh: [523, 1046],
+  boost: [165, 220, 294, 392, 523, 698], hitch: [175, 330, 392], chime: [784, 988, 1175],
 }
 const phrases = [
   [0, 4, 7, 9, 7, 4, 2, null, 0, 2, 4, 7, 9, null, 7, 4],
@@ -15,7 +17,7 @@ const phrases = [
 ]
 
 export function effect(cue: keyof typeof cues) {
-  const step = ['win', 'end', 'match'].includes(cue) ? .105 : .038
+  const step = ['win', 'end', 'match'].includes(cue) || cue.startsWith('toot') ? .105 : .038
   const volume = cue === 'tap' || cue === 'step' ? .06 : .15
   const notes = cues[cue].map((frequency, i) => ({ frequency, volume, start: i * step, length: step * 2.3 }))
   return { notes, duration: step * (notes.length + 2) }

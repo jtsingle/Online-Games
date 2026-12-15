@@ -1,7 +1,8 @@
 import type { Settings } from './progress'
 import { effect, fallbackTracks, melody, type cues } from './score'
 
-const soundUrl = (name: string) => `./sounds/${name}.wav`
+const offlineClips: Record<string, string> | undefined = import.meta.env.OFFLINE_CLIPS
+const soundUrl = (name: string) => offlineClips?.[name] ?? `./sounds/${name}.wav`
 
 class ArcadeAudio {
   private ctx?: AudioContext

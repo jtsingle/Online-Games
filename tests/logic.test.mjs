@@ -10,6 +10,57 @@ import { countSolutions, sudokuGrid } from '../src/games/sudokuGrid.ts'
 import { wordBoard } from '../src/games/wordSearch.ts'
 import { emptyLot, parkAt, parkingLot } from '../src/games/cars/lots.ts'
 import { driveStep, truckStep } from '../src/games/cars/tracks.ts'
+import { boost, canBoost, circuit, raceStep, startingLine } from '../src/games/cars/racing.ts'
+import { rescueMaps, roadPlans, roadPuzzle, rotateRoad, routeTo, town } from '../src/games/cars/streets.ts'
+
+test('rookie races wait for a tap; timely boosts win either mode on every circuit', () => {
+  for (let level = 1; level <= 12; level++) for (const sprint of [false, true]) {
+    const track = circuit(level, sprint)
+    let race = startingLine
+    for (let i = 0; i < 1800 && race.car < track.laps && race.rival < track.laps; i++) {
+      race = raceStep(track, race, 1 / 30)
+      if (!canBoost(track, race) || (!sprint && race.car !== track.gates[race.gate])) continue
+      if (!sprint) assert.deepEqual(raceStep(track, race, 60), race)
+      race = boost(track, race)
+      assert.equal(boost(track, race), race)
+    }
+    assert.equal(race.car, track.laps)
+    assert.equal(race.boosts, track.gates.length)
+  }
+  const track = circuit(1, true)
+  const missed = raceStep(track, startingLine, 30)
+  assert.equal(missed.rival, 1)
+  assert.ok(missed.car < 1)
+})
+
+test('no road starts solved, and rotations alone can connect every tile', () => {
+  for (let level = 1; level <= roadPlans.length; level++) for (const mode of [0, 1]) {
+    const { tiles, size, route, solution } = roadPuzzle(level, mode)
+    const travel = () => routeTo(tiles, size, route[0], route.at(-1))
+    assert.notEqual(travel().length, route.length)
+    for (const i of route.slice(1, -1)) {
+      for (let n = 0; n < 3 && tiles[i] !== solution[i]; n++) tiles[i] = rotateRoad(tiles[i])
+    }
+    assert.deepEqual(travel(), route)
+  }
+})
+
+test('each tow job has a walkable route from the last stop and back to the garage', () => {
+  for (let level = 1; level <= rescueMaps.length; level++) {
+    const { tiles, size, start, garage, jobs } = town(level)
+    let cell = start
+    assert.ok(jobs.length > 0)
+    for (const car of jobs) for (const target of [car, garage]) {
+      const path = routeTo(tiles, size, cell, target)
+      assert.ok(path.length >= 2)
+      for (const next of path.slice(1)) {
+        assert.ok(tiles[next] && directions.some(dir => neighbor(cell, size, dir) === next))
+        cell = next
+      }
+      assert.equal(cell, target)
+    }
+  }
+})
 
 test('each parking lot can be completed in both guided and free drawing modes', () => {
   for (let level = 1; level <= 12; level++) for (const guided of [true, false]) {

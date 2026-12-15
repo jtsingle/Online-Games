@@ -1,6 +1,6 @@
 import { CarFront, Gamepad2, Heart, Play, Sparkles, UsersRound } from 'lucide-react'
 import { covers, orchard } from '../art'
-import { carFeature, featured, games } from '../library'
+import { carFeature, carGames, featured, games } from '../library'
 import type { Game } from '../model'
 import { currentMode, progress, type Profile } from '../progress'
 
@@ -26,9 +26,9 @@ export function Brand() {
 }
 
 export function Home({ profile, group, select, choose, start, favorite }: Props) {
-  const listed = games.filter(game => group === 'All games' || group === game.group ||
-    (group === 'Favorites' && profile.favorites.includes(game.id)))
   const cars = group === 'Cars'
+  const listed = cars ? carGames : games.filter(game => group === 'All games' || group === game.group ||
+    (group === 'Favorites' && profile.favorites.includes(game.id)))
   const pick = cars ? carFeature : featured
   const featuredMode = currentMode(profile, pick)
   const next = progress(profile, pick, featuredMode).next

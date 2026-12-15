@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "node scripts/sounds.mjs && vite",
     "build": "tsc --noEmit && node scripts/sounds.mjs && vite build && node scripts/policy.mjs",
+    "offline": "tsc --noEmit && node scripts/sounds.mjs && node scripts/offline.mjs",
     "preview": "vite preview",
     "lint": "oxlint src tests scripts",
     "test": "node --test tests/logic.test.mjs",

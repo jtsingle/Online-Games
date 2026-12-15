@@ -2,14 +2,20 @@
 
 [Play on GitHub Pages](https://jtsingle.github.io/Online-Games/) · [Deployment status](https://github.com/jtsingle/Online-Games/actions/workflows/pages.yml)
 
-Eighteen original browser games in one touch-first arcade. Open the link in Safari or Chrome. To keep it on your home screen, choose **Share → Add to Home Screen** on iPhone or **⋮ → Add to Home screen** on Android.
+Play 24 original browser games in one touch-first arcade. Open the link in Safari or Chrome. To keep it on your home screen, choose **Share → Add to Home Screen** on iPhone or **⋮ → Add to Home screen** on Android.
 
 ## [Car games](https://jtsingle.github.io/Online-Games/#cars)
 
-The simplest modes use picture cues and let the player take their time.
+All 12 car games have a mode that lets kids take their time. For ages 5–8, try **Rookie** in Pocket Racers or **Guided** in Road Builder first. Select the second mode for more challenge.
 
 | Game | How to start |
 | --- | --- |
+| [Pocket Racers](https://jtsingle.github.io/Online-Games/#race) | Race the red star car. Tap Boost at the lightning bolts. In Rookie, both cars wait for you. |
+| [Road Builder](https://jtsingle.github.io/Online-Games/#road) | Turn the road pieces and watch your car drive the finished route. |
+| [Tow Truck Rescue](https://jtsingle.github.io/Online-Games/#tow) | Use the arrows to find each car and tow it home. Helper points out the next square. |
+| [Horn Parade](https://jtsingle.github.io/Online-Games/#horns) | Repeat the lights and horn notes. Music pauses for this game; the lights work even when muted. |
+| [Traffic Town](https://jtsingle.github.io/Online-Games/#traffic) | Match the light to the sign, or let the longest line go first in Busy town. |
+| [Counting Bus](https://jtsingle.github.io/Online-Games/#bus) | Tap animals to fill the bus, then tap Go. Try Add with passengers already aboard. |
 | [Star Drive](https://jtsingle.github.io/Online-Games/#drive) | Tap a lane or follow the arrows. Cruise mode waits for the driver. |
 | [Car Wash](https://jtsingle.github.io/Online-Games/#wash) | Rub the spots or tap them. Spray, soap, scrub and dry eight cars. |
 | [Build a Car](https://jtsingle.github.io/Online-Games/#garage) | Fit the wheels, windows and headlight, pick colors and a sticker, then take a test drive. |
@@ -58,6 +64,8 @@ pnpm test:browser
 ```
 
 The browser tests open a local production preview in isolated phone-sized contexts. They do not replace tests on physical phones. To test a deployment, set `ARCADE_URL` to its full HTTPS URL before running `pnpm test:browser`.
+
+Run `pnpm offline` to generate a standalone `bundle.html` with all artwork and sounds embedded. Open it in a desktop browser without a network connection. It is separate from the hosted build and has its own local saves.
 
 ## Publishing
 

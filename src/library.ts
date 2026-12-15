@@ -20,6 +20,13 @@ import { Garage } from './games/cars/Garage'
 import { Parking } from './games/cars/Parking'
 import { Truck } from './games/cars/Truck'
 import { Delivery } from './games/cars/Delivery'
+import { PocketRacers } from './games/cars/PocketRacers'
+import { RoadBuilder } from './games/cars/RoadBuilder'
+import { HornParade } from './games/cars/HornParade'
+import { TowTruck } from './games/cars/TowTruck'
+import { TrafficTown } from './games/cars/TrafficTown'
+import { CountingBus } from './games/cars/CountingBus'
+import { roadPlans, rescueMaps } from './games/cars/streets'
 
 export const featured: Game = {
   id: 'snake', name: 'Orchard Snake', group: 'Arcade', tag: '24 levels', Play: Snake,
@@ -41,7 +48,7 @@ export const carFeature: Game = {
   ],
 }
 
-export const games: Game[] = [
+const originalGames: Game[] = [
   {
     id: 'pairs', name: 'Animal Pairs', group: 'Puzzles', tag: 'Memory', Play: Pairs,
     how: 'Tap two cards to turn them over. Find all the matching animals.',
@@ -170,3 +177,57 @@ export const games: Game[] = [
     levelLabel: level => wordThemes[level - 1].theme,
   },
 ]
+
+const newCars: Game[] = [
+  {
+    id: 'race', name: 'Pocket Racers', group: 'Cars', tag: '12 circuits', Play: PocketRacers,
+    how: 'Your car has a star. Tap Boost when it reaches a lightning bolt to race ahead.',
+    modes: [
+      { name: 'Rookie', levels: 12, help: 'Both cars wait at each bolt. Tap the glowing button when you are ready.' },
+      { name: 'Sprint', levels: 12, help: 'The cars keep moving. Time your boosts to beat the blue car.' },
+    ],
+  },
+  {
+    id: 'road', name: 'Road Builder', group: 'Cars', tag: 'Turn the tiles', Play: RoadBuilder,
+    how: 'Tap the road pieces to turn them. Join every piece from the car to the flag.',
+    modes: [
+      { name: 'Guided', levels: roadPlans.length, help: 'Turn the glowing tile. Pieces lock when they fit.' },
+      { name: 'Builder', levels: roadPlans.length, help: 'Turn any loose piece. Try Hint to find one that needs a turn.' },
+    ],
+  },
+  {
+    id: 'tow', name: 'Tow Truck Rescue', group: 'Cars', tag: '12 rescue maps', Play: TowTruck,
+    how: 'Drive the yellow truck to the little car. Tow it back to the garage.',
+    modes: [
+      { name: 'Helper', levels: rescueMaps.length, help: 'Tap the arrow on the road or steer with the buttons.' },
+      { name: 'Navigator', levels: rescueMaps.length, help: 'Find a short route yourself. Hint shows the next turn.' },
+    ],
+  },
+  {
+    id: 'horns', name: 'Horn Parade', group: 'Cars', tag: 'Music & memory', Play: HornParade,
+    how: 'Watch the headlights. When they stop, tap the cars in the same order.',
+    modes: [
+      { name: 'Follow', levels: 12, help: 'The pictures stay in order to help you. Play with or without sound.' },
+      { name: 'Memory', levels: 12, help: 'Remember a longer tune. Replay it as often as you like.' },
+    ],
+  },
+  {
+    id: 'traffic', name: 'Traffic Town', group: 'Cars', tag: '12 crossings', Play: TrafficTown,
+    how: 'Tap a traffic light to let one car through. Help all the cars cross.',
+    modes: [
+      { name: 'Match', levels: 12, help: 'Pick the light with the same shape as the sign in the middle.' },
+      { name: 'Busy town', levels: 12, help: 'Let the longest line go first. If two lines tie, either one works.' },
+    ],
+  },
+  {
+    id: 'bus', name: 'Counting Bus', group: 'Cars', tag: 'Count to 8', Play: CountingBus,
+    how: 'Tap animals to put them on the bus. Tap again to take them off. Press Go when the number matches.',
+    modes: [
+      { name: 'Count', levels: 12, help: 'Fill the marked seats. Visit three stops on each route.' },
+      { name: 'Add', levels: 12, help: 'Some passengers are on the bus already. How many more do you need?' },
+    ],
+  },
+]
+
+export const games = [...originalGames, ...newCars]
+export const carGames = [...newCars, ...originalGames.filter(game => game.group === 'Cars')]

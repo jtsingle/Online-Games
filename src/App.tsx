@@ -31,7 +31,7 @@ export default function App() {
   const ended = useRef(false)
   const { settings } = profile
   const blocked = paused || settingsOpen || !!picked || !!result
-  const theme = session && !blocked ? games.indexOf(session.game) : null
+  const theme = session && !blocked && session.game.id !== 'horns' ? games.indexOf(session.game) : null
   const entry = session && progress(profile, session.game, session.mode)
   const total = session?.game.modes[session.mode].levels ?? 0
   const complete = total > 1 && entry?.cleared.length === total
