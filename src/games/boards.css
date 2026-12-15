@@ -72,6 +72,7 @@
 .edge { --cp-team: var(--cp-border); position: absolute; display: grid; place-items: center; }
 .edge[data-player="1"] { --cp-team: var(--cp-accent); }
 .edge[data-player="2"] { --cp-team: var(--cp-success); }
+.edge[data-player="3"] { --cp-team: var(--cp-text-muted); }
 .edge.across { height: min(44px, 11cqw); translate: 0 -50%; }
 .edge.down { width: min(44px, 11cqw); translate: -50% 0; }
 .edge::before { content: ""; border-radius: 6px; background: var(--cp-team); }

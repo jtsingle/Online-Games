@@ -21,7 +21,7 @@ export type Game = {
   group: 'Puzzles' | 'Arcade' | 'For two' | 'Cars'
   tag: string
   how: string
-  modes: { name: string; help: string; levels: number }[]
+  modes: { name: string; help: string; levels: number; newFrom?: number }[]
   levelLabel?: (level: number, mode: number) => string
   Play: ComponentType<PlayProps>
 }

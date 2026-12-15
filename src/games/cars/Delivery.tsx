@@ -2,18 +2,11 @@ import { useState } from 'react'
 import { Eye, PackageCheck } from 'lucide-react'
 import { audio } from '../../audio'
 import type { PlayProps } from '../../model'
-import { seeded, shuffle } from '../grid'
+import { deliveryOrder } from './jobs'
 import { useDelay } from '../hooks'
 import { Wheel } from './Vehicles'
 
-const pictures = ['🍎', '🐻', '⚽', '🎈', '🧁', '🌻', '🍌', '🧸', '🥕', '🎁', '🦋', '🍓']
 const colors = ['var(--cp-danger)', 'var(--cp-warning)', 'var(--cp-success)', 'var(--cp-link)']
-
-function order(level: number, turn: number) {
-  const random = seeded(level * 9029 + turn * 97)
-  const homes = shuffle(pictures, random).slice(0, Math.min(4, 2 + Math.floor(level / 4)))
-  return { homes, item: homes[Math.floor(random() * homes.length)] }
-}
 
 export function Delivery({ level, mode, paused, finish }: PlayProps) {
   const [turn, advance] = useState(0)
@@ -21,7 +14,7 @@ export function Delivery({ level, mode, paused, finish }: PlayProps) {
   const [hidden, hide] = useState(false)
   const [wrong, miss] = useState(-1)
   const goal = 2 + Math.ceil(level / 2)
-  const { homes, item } = order(level, turn)
+  const { homes, item } = deliveryOrder(level, turn)
   const driving = destination !== -1
   const center = (i: number) => (i + .5) * 360 / homes.length
   useDelay(!paused && !!mode && !hidden && !driving, 3400, () => hide(true), turn)

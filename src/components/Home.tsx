@@ -39,7 +39,7 @@ export function Home({ profile, group, select, choose, start, favorite }: Props)
         <div>
           <div className="eyebrow">{cars ? <><CarFront size={18} /> Car games</> : <><Sparkles size={16} /> Featured game</>}</div>
           <h2>{pick.name}</h2>
-          <p>{cars ? 'Collect the gold stars' : '24 levels & endless play'}</p>
+          <p>{cars ? 'Collect the gold stars' : `${featured.modes[0].levels} levels & endless play`}</p>
           <button className="primary" onClick={() => start(pick, featuredMode, next)}>
             <Play size={19} fill="currentColor" /> {next === 1 ? 'Play now' : `Play level ${next}`}
           </button>

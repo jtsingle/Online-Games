@@ -5,22 +5,23 @@ import type { PlayProps } from '../model'
 import type { Direction } from './grid'
 import { useSteer } from './hooks'
 import { Arrows } from './controls'
-import { addTile, noMoves, slide, targets } from './puzzles'
+import { addTile, classicTargets, mergeBoards, noMoves, slide, targets } from './puzzles'
 
 export function Numbers({ level, paused, finish }: PlayProps) {
   const target = targets[level - 1]
+  const puzzle = mergeBoards[level - classicTargets.length - 1]
   const [board, setBoard] = useState(() => ({
-    cells: addTile(addTile(Array<number>(16).fill(0))), score: 0,
+    cells: puzzle ?? addTile(addTile(Array<number>(16).fill(0))), score: 0,
   }))
-  const [prior, save] = useState<typeof board>()
+  const [history, save] = useState<typeof board[]>([])
   const [merged, mark] = useState<number[]>([])
   function move(direction: Direction) {
     if (paused) return
     const { next, points, combined, changed } = slide(board.cells, direction)
     if (!changed) { audio.play('bump'); return }
-    const cells = addTile(next)
+    const cells = puzzle ? next : addTile(next)
     const score = board.score + points
-    save(board)
+    save(puzzle ? [...history.slice(-63), board] : [board])
     setBoard({ cells, score })
     mark(combined)
     if (cells.includes(target)) {
@@ -42,9 +43,11 @@ export function Numbers({ level, paused, finish }: PlayProps) {
       <div className="tools">
         <Arrows move={move} />
         <div className="tool-line">
-          <p>Swipe to add equal tiles.</p>
-          <button className="plain mini" disabled={!prior} onClick={() => {
-            if (prior) { setBoard(prior); save(undefined); mark([]) }
+          <p>{puzzle ? 'Merge down to one tile.' : 'Swipe to add equal tiles.'}</p>
+          <button className="plain mini" disabled={!history.length} onClick={() => {
+            setBoard(history[history.length - 1])
+            save(history.slice(0, -1))
+            mark([])
           }}><Undo2 />Undo</button>
         </div>
       </div>

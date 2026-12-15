@@ -73,6 +73,32 @@ export function chooseColumn(cells: number[], tricky: boolean) {
   return chosen
 }
 
+// Each digit is a one-based column. Replaying the moves preserves gravity and turn order.
+export const discPuzzles = [
+  '775347', '12262323', '5622332671', '165732141543', '14436364364721', '6121275336432215',
+  '44415754', '43324567', '126145553531', '67432431154721', '6664232272517644', '312731154475275446',
+]
+
+export function discOpening(level: number) {
+  const moves = discPuzzles[level - 1]
+  const cells = [...moves].reduce((board, digit, i) => dropDisc(board, Number(digit) - 1, i % 2 + 1),
+    Array<number>(42).fill(0))
+  return { cells, limit: level <= 6 ? 1 : 2 }
+}
+
+export function discHint(cells: number[], remaining: number) {
+  const winning = (board: number[], player: number) =>
+    lanes.filter(col => !board[col] && fourLine(dropDisc(board, col, player)))
+  const win = winning(cells, 1)[0]
+  if (win !== undefined || remaining < 2) return win
+  // Two threats force a win because the opponent can cover only one.
+  return lanes.find(col => {
+    if (cells[col]) return false
+    const next = dropDisc(cells, col, 1)
+    return !winning(next, 2).length && winning(next, 1).length >= 2
+  })
+}
+
 export function newBoxes(n: number) {
   // Horizontal edges are numbered first, followed by the vertical edges.
   const boxes = range(n ** 2).map(cell => {
@@ -86,6 +112,34 @@ export function newBoxes(n: number) {
 }
 
 type Boxes = ReturnType<typeof newBoxes>
+
+export const boxChains = [
+  [0, 1, 3, 2],
+  [1, 3, 2, 0],
+  [0, 1, 4, 3, 6, 7, 8, 5, 2],
+  [0, 1, 2, 5, 4, 3, 6, 7, 8],
+  [0, 1, 2, 5, 8, 7, 6, 3, 4],
+  [0, 1, 2, 5, 8, 7, 4, 3, 6],
+  [0, 3, 6, 7, 8, 5, 4, 1, 2],
+  [0, 1, 5, 4, 8, 9, 10, 6, 2, 3, 7, 11, 15, 14, 13, 12],
+  [0, 1, 5, 4, 8, 12, 13, 9, 10, 6, 2, 3, 7, 11, 15, 14],
+  [0, 1, 5, 4, 8, 12, 13, 9, 10, 14, 15, 11, 7, 6, 2, 3],
+  [0, 1, 5, 4, 8, 12, 13, 14, 15, 11, 7, 3, 2, 6, 10, 9],
+  [0, 1, 5, 6, 2, 3, 7, 11, 15, 14, 10, 9, 13, 12, 8, 4],
+]
+
+export function chainBoard(level: number) {
+  const chain = boxChains[level - 1]
+  const board = newBoxes(Math.sqrt(chain.length))
+  board.edges.fill(3)
+  // Remove the shared edges along the path. Both ends are valid starting moves.
+  for (let i = 1; i < chain.length; i++) {
+    const shared = board.boxes[chain[i]].find(edge => board.boxes[chain[i - 1]].includes(edge))
+    if (shared === undefined) throw new Error(`Disconnected box chain ${level}`)
+    board.edges[shared] = 0
+  }
+  return board
+}
 
 export function drawEdge(state: Boxes, edge: number): Boxes {
   if (state.edges[edge] !== 0) return state

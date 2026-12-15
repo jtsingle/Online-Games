@@ -29,6 +29,9 @@ export const covers = {
   drive, wash, garage, park, truck, delivery,
   race, road, horns, tow, traffic, bus,
 }
-export const pictures = [runner, pairs, orchard, maze, bubbles, words, bricks, sudoku, numbers, dots, four, jigsaw]
+export const pictures = [
+  runner, pairs, orchard, maze, bubbles, words, bricks, sudoku, numbers, dots, four, jigsaw,
+  drive, wash, garage, park, truck, delivery, race, road, horns, tow, traffic, bus,
+]
 export type GameId = keyof typeof covers
 export { orchard }

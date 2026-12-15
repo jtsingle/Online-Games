@@ -20,12 +20,14 @@ export const starX = (cloud: Cloud) => cloud.x - cloud.gap * .35
 
 function extend(clouds: Cloud[], level: number, mode: number) {
   let last = clouds[clouds.length - 1]
+  const difficulty = Math.min(12, level)
   while (last.x + last.width < 440) {
     const id = last.id + 1
     const random = seeded(id * 8347 + level * 901)
-    const gap = (mode ? 54 : 32) + level + Math.floor(random() * 18)
-    const width = (mode ? 120 : 134) + Math.floor(random() * 24) - level
-    const y = 204 + Math.floor(random() * 36)
+    const gap = (mode ? 54 : 32) + difficulty + Math.floor(random() * 18)
+    const width = (mode ? 120 : 134) + Math.floor(random() * 24) - difficulty
+    const y = level <= 12 ? 204 + Math.floor(random() * 36) :
+      222 + Math.round(14 * Math.sin(id * (1 + level % 4) / 2 + level))
     last = { id, x: last.x + last.width + gap, y, width, gap, star: true }
     clouds.push(last)
   }
@@ -45,7 +47,8 @@ export function jump(state: Run): Run {
 export function tickRun(state: Run, dt: number): Run {
   if (state.status !== 'moving') return state
   const { mode, level } = state
-  const travel = (mode ? 125 + level * 2.4 : 88 + level * 3) * dt
+  const difficulty = Math.min(12, level)
+  const travel = (mode ? 125 + difficulty * 2.4 : 88 + difficulty * 3) * dt
   const clouds = state.clouds.filter(c => c.x + c.width > -8).map(c => ({ ...c, x: c.x - travel }))
   extend(clouds, level, mode)
   let { y, vy, jumps, stars } = state

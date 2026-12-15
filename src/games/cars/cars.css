@@ -8,6 +8,9 @@
 }
 html[data-theme="dark"] .car-scene { --cp-ink: var(--cp-accent-fg); --cp-paper: var(--cp-text); }
 .drive-board { background: var(--cp-field); }
+.drive-board[data-scenery="3"] { background: var(--cp-sun); }
+.drive-board[data-scenery="4"] { background: var(--cp-glass); }
+.drive-board[data-scenery="5"] { background: var(--cp-tree); }
 .steer { display: flex; gap: 20px; }
 .steer .key { width: clamp(88px, 25vw, 116px); min-height: 60px; }
 .steer .key svg { width: 36px; height: 36px; }
@@ -30,7 +33,7 @@ button.hills:active:not(:disabled) { transform: none; }
 .wash-steps > div { display: grid; justify-items: center; gap: 4px; font-weight: 650; font-size: 14px; padding: 12px 0; }
 .wash-steps [aria-current] { color: var(--cp-accent-fg); background: var(--cp-accent); border-radius: .625rem; }
 .garage-bay { aspect-ratio: 4 / 3; background: linear-gradient(var(--cp-sun), var(--cp-bg-elevated)); }
-.parts { width: min(100%, 360px); display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.parts { width: min(100%, 360px); display: grid; gap: 8px; }
 .parts button { touch-action: none; }
 .parts button:disabled { background: var(--cp-field); }
 .paint-pots { display: flex; justify-content: center; gap: 8px; }

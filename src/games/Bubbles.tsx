@@ -4,24 +4,24 @@ import { audio } from '../audio'
 import type { PlayProps } from '../model'
 import { range } from './grid'
 import { useDelay } from './hooks'
-import { bestCluster, cluster, refill } from './puzzles'
+import { bestCluster, cluster, garden, refill } from './puzzles'
 
 const shapes = [Heart, Star, Leaf, Moon, Sun]
 const names = ['heart', 'star', 'leaf', 'moon', 'sun']
 
 export function Bubbles({ level, mode, paused, finish }: PlayProps) {
-  const size = 5 + Math.floor((level - 1) / 6)
-  const colors = 3 + Math.floor((level - 1) / 7)
-  const target = 14 + level * 3
-  const [cells, fill] = useState(() => refill([], new Set(range(size * size)), size, colors))
+  const [{ size, colors, target, bonus, moves: budget, random }] = useState(() => garden(level))
+  const Bonus = bonus >= 0 ? shapes[bonus] : null
+  const bonusName = bonus === 2 ? 'leaves' : `${names[bonus]}s`
+  const [cells, fill] = useState(() => refill([], new Set(range(size * size)), size, colors, random(0)))
   const [popped, count] = useState(0)
-  const [moves, setMoves] = useState(Math.ceil(target / (level > 12 ? 3 : 3.5)) + 2)
+  const [moves, setMoves] = useState(budget)
   const [score, setScore] = useState(0)
   const [hint, setHint] = useState(new Set<number>())
   const [miss, setMiss] = useState(-1)
   const [burst, setBurst] = useState(new Set<number>())
   useDelay(!paused && burst.size > 0, 180, () => {
-    fill(refill(cells, burst, size, colors))
+    fill(refill(cells, burst, size, colors, random(budget - moves)))
     setBurst(new Set())
   })
   function pop(cell: number) {
@@ -31,20 +31,22 @@ export function Bubbles({ level, mode, paused, finish }: PlayProps) {
     if (group.size < 2) { setMiss(cell); audio.play('bump'); return }
     setMiss(-1)
     setBurst(group)
-    const next = popped + group.size
-    const points = score + group.size ** 2
+    const multiplier = cells[cell] === bonus ? 2 : 1
+    const next = popped + group.size * multiplier
+    const points = score + group.size ** 2 * multiplier
     setScore(points)
     count(next)
     setMoves(moves - 1)
     if (next >= target) {
-      finish({ cleared: true, title: 'Garden in bloom!', message: `${next} bubbles popped for ${points} points.`, score: points })
+      finish({ cleared: true, title: 'Garden in bloom!', message: `You reached the goal and scored ${points} points.`, score: points })
     } else if (mode && moves === 1) {
-      finish({ cleared: false, title: 'Out of moves', message: `${next} of ${target} bubbles popped. Try the largest groups first.`, score: points })
+      finish({ cleared: false, title: 'Out of moves', message: `${next} of ${target}. Try the largest groups first.`, score: points })
     } else audio.play(group.size >= 5 ? 'star' : 'pop')
   }
   return (
     <>
       <div className="status"><span><Flower2 />{popped} / {target}</span>
+        {Bonus && <span aria-label={`Double ${bonusName}`}><Bonus fill="currentColor" />×2</span>}
         <span>{mode ? `${moves} moves left` : `Score: ${score}`}</span>
       </div>
       <div className="board bubble-board" data-game="">
@@ -61,7 +63,8 @@ export function Bubbles({ level, mode, paused, finish }: PlayProps) {
         </div>
       </div>
       <div className="tools">
-        <p aria-live="polite">{miss >= 0 ? 'That one needs a matching neighbor.' : 'Pop two or more touching shapes.'}</p>
+        <p aria-live="polite">{miss >= 0 ? 'That one needs a matching neighbor.' : Bonus ?
+          `Matching ${bonusName} count twice!` : 'Pop two or more touching shapes.'}</p>
         <button className="secondary mini" onClick={() => { setMiss(-1); setHint(bestCluster(cells, size)) }} disabled={burst.size > 0}>
           <Lightbulb />Hint
         </button>

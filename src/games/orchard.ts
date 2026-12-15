@@ -12,7 +12,7 @@ export type SnakeState = {
 export function grove(level: number, mode: number) {
   const world = Math.floor((level - 1) / 6)
   const pattern = (level - 1) % 6
-  const size = mode === 2 ? 17 : 13 + 2 * world
+  const size = mode === 2 ? 17 : world >= 4 ? 17 + 2 * (world - 4) : 13 + 2 * world
   const mid = Math.floor(size / 2)
   const center = mid * size + mid
   const start = [center, center - 1, center - 2]
@@ -21,7 +21,19 @@ export function grove(level: number, mode: number) {
     rocks.add(y * size + x)
     rocks.add((size - 1 - y) * size + size - 1 - x)
   }
-  if (mode !== 2) {
+  if (mode !== 2 && world >= 4) {
+    // Keep a clear central lane and vary the obstacles rather than shrinking the fruit.
+    for (let i = 0; i < world; i++) {
+      switch (pattern) {
+        case 0: add(2 + 2 * i, 2 + i); add(size - 3 - i, 2 + i); break
+        case 1: add(mid - 2 - i, 3); add(mid + 2 + i, 3); add(2, 5 + i); break
+        case 2: add(3 + i, 2); add(3 + i, 5); add(size - 4, 2 + i); break
+        case 3: add(1 + i, mid - 2); add(mid, i + 1); add(size - 2 - i, mid - 4); break
+        case 4: add(2 + i, 2 + i); add(size - 3 - i, 2 + i); add(2 + i, mid - 1); break
+        case 5: add(mid - 2, i + 1); add(mid + 2, i + 3); add(2, i + 3); break
+      }
+    }
+  } else if (mode !== 2) {
     const length = 2 + world
     for (let i = 0; i < length; i++) {
       switch (pattern) {

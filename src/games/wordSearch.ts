@@ -13,6 +13,18 @@ export const wordThemes = [
   { theme: 'Travel', list: 'CAR BUS BIKE TRAIN SHIP PLANE BALLOON' },
   { theme: 'Winter', list: 'ICE HAT SNOW SLED BOOT SCARF MITTEN' },
   { theme: 'Fruit', list: 'FIG KIWI PEAR PLUM GRAPE MELON CHERRY' },
+  { theme: 'Race day', list: 'CAR LAP PIT FLAG TRACK WHEEL FINISH' },
+  { theme: 'At the farm', list: 'PIG COW HEN BARN SHEEP HORSE TRACTOR' },
+  { theme: 'Camping', list: 'LOG MAP TENT LAKE TRAIL LANTERN CAMPING' },
+  { theme: 'Space', list: 'SUN MARS MOON STAR EARTH PLANET SATURN' },
+  { theme: 'On the beach', list: 'SAND SEA KITE SHELL TOWEL BUCKET SHOVEL' },
+  { theme: 'Bakery', list: 'BUN PIE CAKE BREAD DOUGH COOKIE MUFFIN' },
+  { theme: 'Dinosaurs', list: 'EGG DIG BONE TAIL CLAW FOSSIL RAPTOR' },
+  { theme: 'In the rain', list: 'WET BOOT RAIN CLOUD STORM PUDDLE RAINBOW' },
+  { theme: 'Playtime', list: 'TOY BALL DOLL BLOCK TRAIN PUZZLE MARBLE' },
+  { theme: 'Sports', list: 'RUN BAT NET TEAM GOAL TENNIS SOCCER' },
+  { theme: 'Around town', list: 'BUS ZOO PARK STORE BRIDGE SCHOOL LIBRARY' },
+  { theme: 'Celebration', list: 'FUN HAT GIFT PARTY CANDLE RIBBON CONFETTI' },
 ]
 
 export function line(from: number, to: number, size: number) {

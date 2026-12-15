@@ -13,8 +13,10 @@ export function StarDrive({ level, mode, paused, finish, paint = 'var(--cp-dange
   const [lane, steer] = useState(1)
   const [road, drive] = useState({ distance: 0, y: 74, stars: 0, missed: 0, index: 0 })
   const { stars, distance, y, missed, index } = road
-  const goal = testDrive ? 3 : 4 + level
-  const target = starLane(index, level)
+  const route = testDrive && level > 6 ? level + 6 : level
+  const goal = testDrive ? 3 + Math.floor((level - 1) / 6) : 4 + level
+  const target = starLane(index, route)
+  const center = (depth: number) => roadCenter(depth, distance, route)
   const waiting = !mode && y >= 251 && lane !== target
   function change(next: number) {
     if (paused || lane === next || next < 0 || next > 2) return
@@ -25,7 +27,7 @@ export function StarDrive({ level, mode, paused, finish, paint = 'var(--cp-dange
     const rect = event.currentTarget.getBoundingClientRect()
     const pos = (event.clientX - rect.left) * 360 / rect.width
     const depth = (event.clientY - rect.top) * 360 / rect.height
-    change(Math.min(2, Math.max(0, 1 + Math.round((pos - roadCenter(depth, distance)) / 76))))
+    change(Math.min(2, Math.max(0, 1 + Math.round((pos - center(depth)) / 76))))
   }
   useKey(!paused, event => {
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -50,14 +52,14 @@ export function StarDrive({ level, mode, paused, finish, paint = 'var(--cp-dange
     } else if (step.hit) audio.play('star')
     else if (step.missed) audio.play('bump')
   })
-  const roadPath = range(21).map(i => `${roadCenter(i * 20 - 20, distance)},${i * 20 - 20}`).join(' ')
+  const roadPath = range(21).map(i => `${center(i * 20 - 20)},${i * 20 - 20}`).join(' ')
   return (
     <>
       <div className="status">
         <span><Star fill="currentColor" />{stars} / {goal}</span>
         {mode ? <span><Heart />{3 - missed}</span> : <span>{testDrive ? 'Test drive' : 'Cruise'}</span>}
       </div>
-      <div className="board drive-board car-scene" data-game="">
+      <div className="board drive-board car-scene" data-scenery={Math.floor((route - 1) / 4)} data-game="">
         <svg viewBox="0 0 360 360" onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); point(e) }}
           onPointerMove={e => { if (e.currentTarget.hasPointerCapture(e.pointerId)) point(e) }}>
           <polyline points={roadPath} fill="none" stroke="var(--cp-paper)" strokeWidth="238" />
@@ -69,7 +71,7 @@ export function StarDrive({ level, mode, paused, finish, paint = 'var(--cp-dange
               {range(6).map(i => {
                 const sy = (distance + i * 72 + side * 16 + 432) % 432 - 36
                 return (
-                  <g key={i} transform={`translate(${roadCenter(sy, distance) + side * 146} ${sy})`}>
+                  <g key={i} transform={`translate(${center(sy) + side * 146} ${sy})`}>
                     <ellipse cy="7" rx="19" ry="16" fill="var(--cp-ink)" opacity=".16" />
                     <circle r="18" fill="var(--cp-tree)" />
                     <circle cy="-6" r="14" fill="var(--cp-success)" />
@@ -80,11 +82,11 @@ export function StarDrive({ level, mode, paused, finish, paint = 'var(--cp-dange
               })}
             </g>
           ))}
-          <g transform={`translate(${roadCenter(y, distance) + (target - 1) * 76} ${y})`}>
+          <g transform={`translate(${center(y) + (target - 1) * 76} ${y})`}>
             <circle r="26" fill="var(--cp-warning)" opacity=".25" />
             <Star x="-22" y="-22" width="44" height="44" strokeWidth="1.5" color="var(--cp-paper)" fill="var(--cp-warning)" />
           </g>
-          <g transform={`translate(${roadCenter(299, distance) + (lane - 1) * 76} 299)`}>
+          <g transform={`translate(${center(299) + (lane - 1) * 76} 299)`}>
             <TopCar paint={paint} shape={sticker} />
           </g>
         </svg>

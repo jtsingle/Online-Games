@@ -3,12 +3,13 @@ import { ArrowUp, Flag, Heart } from 'lucide-react'
 import { audio } from '../../audio'
 import type { PlayProps } from '../../model'
 import { useFrames, useKey } from '../hooks'
-import { truckStep } from './tracks'
+import { ramp, truckStep } from './tracks'
 import { SideCar } from './Vehicles'
 
 export function Truck({ level, mode, paused, finish }: PlayProps) {
-  const [track, set] = useState({ distance: 234, jump: 0, height: 0, waiting: false, flags: 0, missed: 0, turn: 0 })
-  const { jump, waiting, height, flags, missed, turn, distance } = track
+  const [track, set] = useState({ distance: 234, jump: 0, height: 0, waiting: false, flags: 0, missed: 0, turn: 0, hill: 0 })
+  const { jump, waiting, height, flags, missed, turn, distance, hill } = track
+  const rise = ramp(level, hill).height
   const goal = 3 + Math.ceil(level / 2)
   function leap() {
     if (paused || jump > 0) return
@@ -22,10 +23,10 @@ export function Truck({ level, mode, paused, finish }: PlayProps) {
     }
   })
   useFrames(!paused && !waiting, dt => {
-    const step = truckStep(distance, jump, dt, level, mode)
+    const step = truckStep(distance, jump, dt, level, mode, hill)
     const total = flags + Number(step.hit)
     const misses = missed + Number(step.missed)
-    set({ ...step, turn: turn + dt * 380, flags: total, missed: misses })
+    set({ ...step, turn: turn + dt * 380, flags: total, missed: misses, hill: hill + Number(step.distance > distance) })
     if (total === goal || (mode && misses === 3)) {
       finish({ cleared: total === goal, title: total === goal ? 'Flag champion!' : 'Good jumping!',
         message: `You collected ${total} flags.`, score: total * 10 })
@@ -46,8 +47,9 @@ export function Truck({ level, mode, paused, finish }: PlayProps) {
           <path d="M0 248H360V300H0Z" fill="var(--cp-dirt)" />
           <path d="M0 251H360" stroke="var(--cp-warning)" strokeWidth="9" />
           <g transform={`translate(${distance + 80} 249)`}>
-            <path d="M-64 3Q-47 -3 -22 -29Q-1 -52 23 -28L63 3" fill="var(--cp-dirt)" stroke="var(--cp-warning)" strokeWidth="6" />
-            {distance >= 0 && <g>
+            <path transform={`scale(1 ${rise / 43})`} d="M-64 3Q-47 -3 -22 -29Q-1 -52 23 -28L63 3"
+              fill="var(--cp-dirt)" stroke="var(--cp-warning)" strokeWidth="6" vectorEffect="non-scaling-stroke" />
+            {distance >= 0 && <g transform={`translate(0 ${43 - rise})`}>
               <path d="M0 -38V-111" stroke="var(--cp-ink)" strokeWidth="3" />
               <path d="M0 -113L38 -99L0 -86Z" fill="var(--cp-accent)" stroke="var(--cp-paper)" strokeWidth="2" />
             </g>}

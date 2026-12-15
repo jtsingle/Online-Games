@@ -67,7 +67,13 @@ export function currentMode(profile: Profile, game: Game) {
 
 export function progress(profile: Profile, game: Game, mode: number) {
   const entry = profile.stages[`${game.id}:${mode}`] ?? { next: 1, cleared: [], best: 0 }
-  return { ...entry, next: Math.min(entry.next, game.modes[mode].levels) }
+  const { levels, newFrom } = game.modes[mode]
+  // A completed campaign used to leave the last replayed level as the next one.
+  if (newFrom && entry.next < newFrom && entry.cleared.length === newFrom - 1 &&
+    entry.cleared.every(level => level < newFrom)) {
+    return { ...entry, next: newFrom }
+  }
+  return { ...entry, next: Math.min(entry.next, levels) }
 }
 
 export function record(profile: Profile, game: Game, mode: number, level: number, outcome?: Outcome): Profile {

@@ -17,6 +17,10 @@ export function Launch({ game, profile, close, start }: {
   const info = game.modes[mode]
   const entry = progress(profile, game, mode)
   const label = game.levelLabel?.(level, mode)
+  const sections = info.newFrom ? [
+    { name: 'New levels', from: info.newFrom, to: info.levels },
+    { name: 'Original levels', from: 1, to: info.newFrom - 1 },
+  ] : [{ name: '', from: 1, to: info.levels }]
   return (
     <Panel title={game.name} artwork={covers[game.id]} description={game.how} close={close}>
       {game.modes.length > 1 && (
@@ -37,13 +41,20 @@ export function Launch({ game, profile, close, start }: {
             <span>{entry.cleared.length}/{info.levels} <Check size={16} /><ChevronDown size={18} /></span>
           </button>
           {expanded && (
-            <div className="level-picker">
-              {range(info.levels).map(i => (
-                <button key={i} aria-pressed={level === i + 1} aria-label={`Level ${i + 1}`}
-                  onClick={() => { setLevel(i + 1); expand(false) }}>
-                  {i + 1}
-                  {entry.cleared.includes(i + 1) && <Check size={13} />}
-                </button>
+            <div className="level-sections">
+              {sections.map(({ name, from, to }) => (
+                <div key={from}>
+                  {name && <strong>{name}</strong>}
+                  <div className="level-picker">
+                    {range(to - from + 1).map(i => (
+                      <button key={from + i} aria-pressed={level === from + i} aria-label={`Level ${from + i}`}
+                        onClick={() => { setLevel(from + i); expand(false) }}>
+                        {from + i}
+                        {entry.cleared.includes(from + i) && <Check size={13} />}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
           )}

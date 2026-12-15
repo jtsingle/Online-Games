@@ -77,7 +77,9 @@ export function sudokuGrid(mode: number, level: number) {
   const answer = bands(height).flatMap(row => cols.map(col =>
     digits[(row % height * width + Math.floor(row / height) + col) % size]))
   const givens = [...answer]
-  const target = [4 + Math.floor(level * .6), 10 + level, 26 + 2 * level][mode]
+  const target = level <= 12
+    ? [4 + Math.floor(level * .6), 10 + level, 26 + 2 * level][mode]
+    : [9, 20, 44][mode] + Math.floor((level - 13) * [.25, .5, 1][mode])
   let holes = 0
   for (const pos of shuffle(range(size ** 2), random)) {
     if (holes >= target) break

@@ -1,16 +1,22 @@
 import { useState, type PointerEvent } from 'react'
-import { Bubbles, Check, Droplet, Droplets, Sparkles, SprayCan, Brush } from 'lucide-react'
+import { Bubbles, Check, Droplet, Droplets, Sparkles, SprayCan, Brush, Leaf, Snowflake, Paintbrush } from 'lucide-react'
 import { audio } from '../../audio'
 import type { PlayProps } from '../../model'
 import { useDelay } from '../hooks'
 import { SideCar } from './Vehicles'
+import { washSpots } from './jobs'
 
 const tools = [SprayCan, Bubbles, Brush, Sparkles]
 const names = ['Spray', 'Soap', 'Scrub', 'Dry']
-const points = [[90, 178], [155, 106], [216, 165], [278, 175], [141, 162], [213, 108], [67, 144], [251, 137]]
 const colors = ['var(--cp-warning)', 'var(--cp-link)', 'var(--cp-danger)', 'var(--cp-success)']
 
-function Spot({ step }: { step: number }) {
+function Spot({ step, level }: { step: number; level: number }) {
+  if (!step && level > 8) {
+    const theme = Math.floor((level - 9) / 4)
+    const Shape = [Leaf, Snowflake, Paintbrush][theme]
+    const color = ['var(--cp-success)', 'var(--cp-link)', 'var(--cp-accent)'][theme]
+    return <Shape size="88%" fill={color} color="var(--cp-paper)" strokeWidth={2} />
+  }
   if (step === 0) return (
     <svg viewBox="0 0 48 48" aria-hidden>
       <path d="M9 14Q4 3 18 9Q26 -2 31 12Q45 7 40 22Q52 33 37 33Q35 46 23 39Q9 48 10 35Q-5 27 9 14Z" fill="var(--cp-dirt)" />
@@ -25,7 +31,7 @@ function Spot({ step }: { step: number }) {
 export function CarWash({ level, paused, finish }: PlayProps) {
   const [step, setStep] = useState(0)
   const [clean, wipe] = useState<number[]>([])
-  const spots = points.slice(0, 4 + Math.floor(level / 2))
+  const spots = washSpots(level)
   const done = clean.length === spots.length
   const Tool = tools[step]
   useDelay(!paused && done, 460, () => {
@@ -74,7 +80,7 @@ export function CarWash({ level, paused, finish }: PlayProps) {
           <button key={`${step}-${i}`} className="wash-spot bump" aria-label={`${names[step]} spot ${i + 1}`}
             style={{ left: `${100 * x / 360}%`, top: `${100 * y / 288}%` }}
             onClick={event => { if (!event.detail) rub(i) }}>
-            <Spot step={step} />
+            <Spot step={step} level={level} />
           </button>
         ))}
       </div>

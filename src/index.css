@@ -222,11 +222,16 @@ html[data-theme="dark"] .scrim { background: var(--cp-overlay); }
 .segments { display: flex; gap: 4px; padding: 4px; border-radius: .625rem; background: var(--cp-surface-soft); }
 .segments button { flex: 1; color: var(--cp-text-muted); min-height: 44px; font-size: 15px; padding-inline: 4px; }
 .segments button[aria-pressed="true"] { background: var(--cp-surface); box-shadow: var(--cp-card-shadow); color: var(--cp-accent); }
+.segments:has(button:nth-child(4)) { display: grid; grid-template-columns: 1fr 1fr; }
 .level-choice { border: 1px solid var(--cp-border); width: 100%; padding: 8px 12px; min-height: 48px; gap: 4px; }
 .level-choice > span { gap: 4px; }
 .level-choice[aria-expanded="true"] svg:last-child { transform: rotate(180deg); }
 .level-choice small, .level-choice > span + span { font-size: 14px; color: var(--cp-text-muted); }
-.level-picker { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 8px; margin-top: 12px; }
+.level-sections { margin-top: 8px; max-height: min(300px, 40svh); overflow-y: auto; padding: 4px; }
+.level-sections > div + div { margin-top: 16px; }
+.level-sections strong { display: block; margin-bottom: 8px; font-size: 14px; color: var(--cp-text-muted); }
+.level-sections > div:first-child strong { color: var(--cp-accent); }
+.level-picker { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 8px; }
 .level-picker button { position: relative; min-height: 44px; background: var(--cp-surface-soft); }
 .level-picker button[aria-pressed="true"] { background: var(--cp-accent); color: var(--cp-accent-fg); }
 .level-picker svg { position: absolute; right: 2px; top: 2px; }

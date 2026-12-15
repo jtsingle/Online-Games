@@ -1,6 +1,20 @@
 import { range } from './grid.ts'
 
 export const field = { width: 320, height: 376, paddleY: 350, radius: 6 }
+export const brickPictures = [
+  { name: 'Diamond', rows: ['....#....', '...###...', '..#####..', '.#######.', '#########', '.#######.', '..#####..', '...###...', '....#....'] },
+  { name: 'Heart', rows: ['.###.###.', '#########', '#########', '.#######.', '..#####..', '...###...', '....#....'] },
+  { name: 'Crown', rows: ['#...#...#', '##.###.##', '#########', '.#######.', '.#.#.#.#.', '.#######.'] },
+  { name: 'Butterfly', rows: ['##.....##', '###.#.###', '#########', '..#####..', '.#######.', '###.#.###', '.#.....#.'] },
+  { name: 'Rocket', rows: ['....#....', '...###...', '..#####..', '..##.##..', '..#####..', '.#######.', '.#.###.#.', '...#.#...'] },
+  { name: 'Mountain', rows: ['......#..', '..#..###.', '.###.###.', '#########', '###.#####', '##.###.##', '#.###.###'] },
+  { name: 'Sailboat', rows: ['....#....', '...###...', '..####...', '.######..', '....#....', '#########', '.#######.', '..#####..'] },
+  { name: 'Castle', rows: ['#.#...#.#', '###.#.###', '#########', '#.#####.#', '####.####', '###...###', '###...###'] },
+  { name: 'Racer', rows: ['...####..', '..##..##.', '.########', '#########', '#########', '.##...##.'] },
+  { name: 'Sunrise', rows: ['#...#...#', '.#..#..#.', '...###...', '..#####..', '.#######.', '#########', '#.#.#.#.#'] },
+  { name: 'Lantern', rows: ['...###...', '..#####..', '.#######.', '.#.#.#.#.', '.#######.', '..#####..', '...###...', '....#....'] },
+  { name: 'Trophy', rows: ['..#####..', '#########', '#.#####.#', '#########', '..#####..', '...###...', '....#....', '..#####..', '.#######.'] },
+]
 type Power = 'star' | 'heart'
 type Block = { x: number; y: number; width: number; band: number; hits: number; gift?: Power }
 type Drop = { x: number; y: number; gift: Power }
@@ -18,16 +32,18 @@ export type BrickGame = {
 }
 
 export function newBricks(level: number, mode: number): BrickGame {
+  const picture = brickPictures[level - 25]?.rows
   const world = Math.floor((level - 1) / 6)
   const layout = (level - 1) % 6
-  const cols = 6 + Math.floor(world / 2) + layout % 2
-  const rows = 3 + world + Math.ceil(layout / 2)
+  const cols = picture ? picture[0].length : 6 + Math.floor(world / 2) + layout % 2
+  const rows = picture ? picture.length : 3 + world + Math.ceil(layout / 2)
   const width = (field.width - 16) / cols - 4
   const blocks: Block[] = []
   for (const row of range(rows)) {
     for (const col of range(cols)) {
       const distance = Math.abs(col - (cols - 1) / 2)
-      if ((layout === 1 && row === 1 && col % 2) ||
+      if (picture ? picture[row][col] !== '#' :
+        (layout === 1 && row === 1 && col % 2) ||
         (layout === 2 && row + distance > rows) ||
         (layout === 3 && (row + col) % 4 === 1) ||
         (layout === 4 && distance < 1.6 && row > 0 && row < rows - 1) ||
@@ -37,13 +53,13 @@ export function newBricks(level: number, mode: number): BrickGame {
       blocks.push({
         x: 10 + col * (width + 4), y: 26 + row * 21, width,
         band: (row + world + (layout % 2 ? col : 0)) % 5,
-        hits: world && k % (6 - world) === 0 ? 2 : 1, gift,
+        hits: world && k % (picture ? 4 : 6 - world) === 0 ? 2 : 1, gift,
       })
     }
   }
   return {
     blocks, drops: [], paddle: 160, mode, wide: 0, lives: mode ? 3 : 5, score: 0,
-    speed: mode ? 198 + 5 * level : 152 + 3 * level,
+    speed: mode ? Math.min(336, 198 + 5 * level) : Math.min(226, 152 + 3 * level),
     ball: { x: 160, y: field.paddleY - field.radius - 1, vx: 0, vy: 0 }, status: 'ready',
   }
 }

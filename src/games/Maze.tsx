@@ -8,8 +8,8 @@ import { Arrows } from './controls'
 import { makeMaze } from './puzzles'
 
 export function Maze({ level, mode, paused, finish }: PlayProps) {
-  const [{ size, paths, hints, goal }] = useState(() => makeMaze(level, mode))
-  const [trail, setTrail] = useState([0])
+  const [{ size, paths, hints, goal, start }] = useState(() => makeMaze(level, mode))
+  const [trail, setTrail] = useState([start])
   const [steps, setSteps] = useState(0)
   const [hint, showHint] = useState(false)
   const position = trail[trail.length - 1]

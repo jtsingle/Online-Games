@@ -3,14 +3,12 @@ import { Check, Eye, EyeOff, PawPrint } from 'lucide-react'
 import { audio } from '../audio'
 import type { PlayProps } from '../model'
 import { shuffle } from './grid'
-import { pairCounts } from './puzzles'
+import { pairBoards } from './puzzles'
 import { useDelay } from './hooks'
 
-const animals = ['🐼', '🦊', '🐵', '🐸', '🐯', '🐰', '🐳', '🐘', '🦋', '🐥', '🦁', '🐞', '🐶', '🐨', '🐙', '🦉']
-
 export function Pairs({ level, mode, paused, finish }: PlayProps) {
-  const count = pairCounts[level - 1]
-  const cols = [3, 4, 3, 4, 4, 4][level - 1]
+  const { count, faces: animals } = pairBoards[level - 1]
+  const cols = count === 3 || count === 6 ? 3 : 4
   const [deck] = useState(() => {
     const faces = shuffle(animals).slice(0, count)
     return shuffle([...faces, ...faces])

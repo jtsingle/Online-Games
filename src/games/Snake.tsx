@@ -31,7 +31,7 @@ export function Snake({ level, mode, paused, finish }: PlayProps) {
   const [tick, setTick] = useState(0)
   const { body, eaten, heading, apple, lives, status } = snake
   const { size, target, rocks } = map
-  const interval = [430 - level * 7, 250 - level * 5, Math.max(92, 220 - eaten * 4)][mode]
+  const interval = [Math.max(260, 430 - level * 7), Math.max(120, 250 - level * 5), Math.max(92, 220 - eaten * 4)][mode]
 
   function steer(dir: Direction) {
     if (paused || status === 'won' || status === 'lost') return
