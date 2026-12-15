@@ -198,7 +198,7 @@ async function play(browser, url, width, height, colorScheme) {
   await tap('Test drive')
   for (const [i, dir] of ['left', 'right', 'right'].entries()) {
     await tap(`Steer ${dir}`)
-    if (i < 2) await page.locator('.status').getByText(`${i + 1} / 3`).waitFor()
+    await page.locator('.status').getByText(`${i + 1} / 3`, { exact: true }).waitFor({ timeout: 12000 })
   }
   await leave('Ready to roll!')
   await start('Color Parking')
