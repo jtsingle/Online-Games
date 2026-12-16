@@ -48,6 +48,35 @@ button.hills:active:not(:disabled) { transform: none; }
 .houses { position: absolute; left: 0; top: 4%; width: 100%; display: flex; justify-content: space-around; }
 .houses button { flex: 1; max-width: 29%; }
 .wrong-house { animation: shake .3s; }
+.school-lot { background: var(--cp-border-strong); }
+.school-car { transition: transform .17s ease-out; }
+.school-keys { width: min(100%, 392px); display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.school-keys button { gap: 2px; min-height: 64px; padding: 6px 2px; font-size: 14px; }
+.sliding-lot { background: var(--cp-sun); }
+.cars-grid {
+  position: absolute;
+  inset: 4% 6% 4% 2%;
+  background-color: var(--cp-road);
+  background-size: calc(100% / 6) calc(100% / 6);
+  background-image: linear-gradient(var(--cp-sheen) 1px, transparent 1px), linear-gradient(90deg, var(--cp-sheen) 1px, transparent 1px);
+  border-radius: 8px;
+}
+.cars-grid button { position: absolute; touch-action: none; }
+.cars-grid button:active:not(:disabled) { transform: none; }
+.slider-car[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--cp-warning); }
+.slider-car svg { width: 100%; height: 100%; }
+.cars-grid .slide-to { width: calc(100% / 6); height: calc(100% / 6); display: grid; place-items: center; }
+.slide-to svg { background: var(--cp-paper); color: var(--cp-ink); border-radius: 50%; padding: 4px; width: 68%; height: 68%; }
+.slide-to.suggested svg { background: var(--cp-warning); outline: 2px solid var(--cp-paper); }
+.sliding-lot > svg.exit-sign { position: absolute; right: 0; top: 35%; height: 15%; width: 6%; color: var(--cp-cherry, var(--cp-accent)); }
+@media (orientation: portrait) and (max-height: 750px) {
+  .school { --board: min(100%, var(--usable) - 284px); }
+  .school-keys button { font-size: 13px; }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  .school-keys { grid-template-columns: repeat(2, 1fr); }
+  .school-keys button { min-height: 46px; display: flex; align-items: center; justify-content: center; }
+}
 .circuit, .crossing { background: color-mix(in srgb, var(--cp-success) 32%, var(--cp-paper)); }
 .circuit:active:not(:disabled) { transform: none; }
 .race .hop:disabled { background: var(--cp-surface); color: var(--cp-text-muted); }

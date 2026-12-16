@@ -1,6 +1,6 @@
 import { CarFront, Gamepad2, Heart, Play, Sparkles, UsersRound } from 'lucide-react'
 import { covers, orchard } from '../art'
-import { carFeature, carGames, featured, games, teamFeature, twoPlayerGames } from '../library'
+import { carFeature, carGames, featured, gameShelf, teamFeature, twoPlayerGames } from '../library'
 import type { Game } from '../model'
 import { currentMode, progress, type Profile } from '../progress'
 
@@ -28,7 +28,7 @@ export function Brand() {
 export function Home({ profile, group, select, choose, start, favorite }: Props) {
   const cars = group === 'Cars'
   const together = group === 'For two'
-  const listed = cars ? carGames : together ? twoPlayerGames : games.filter(game => group === 'All games' || group === game.group ||
+  const listed = cars ? carGames : together ? twoPlayerGames : gameShelf.filter(game => group === 'All games' || group === game.group ||
     (group === 'Favorites' && profile.favorites.includes(game.id)))
   const pick = cars ? carFeature : together ? teamFeature : featured
   const featuredMode = currentMode(profile, pick)
@@ -43,7 +43,7 @@ export function Home({ profile, group, select, choose, start, favorite }: Props)
               <><Sparkles size={16} /> Featured game</>}
           </div>
           <h2>{pick.name}</h2>
-          <p>{cars ? 'Collect the gold stars' : together ? 'Team up on one phone' : `${featured.modes[0].levels} levels & endless play`}</p>
+          <p>{cars ? 'Collect the gold stars' : together ? 'Team up on one device' : `${featured.modes[0].levels} levels & endless play`}</p>
           <button className="primary" onClick={() => start(pick, featuredMode, next)}>
             <Play size={19} fill="currentColor" /> {next === 1 ? 'Play now' : `Play level ${next}`}
           </button>
@@ -57,7 +57,7 @@ export function Home({ profile, group, select, choose, start, favorite }: Props)
             {item === 'For two' && <UsersRound className="phone-label" size={20} />}
             {item === 'All games' && <span className="phone-label">All</span>}
             <span className={['All games', 'For two', 'Favorites'].includes(item) ? 'wide-label' : ''}>{item}</span>
-            {item === 'All games' && <span className="count">{games.length}</span>}
+            {item === 'All games' && <span className="count">{gameShelf.length}</span>}
           </button>
         ))}
       </nav>

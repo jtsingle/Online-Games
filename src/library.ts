@@ -38,6 +38,10 @@ import { PicnicPairs } from './games/two/PicnicPairs'
 import { PebbleGarden } from './games/two/PebbleGarden'
 import { TreasureTeam } from './games/two/TreasureTeam'
 import { islands } from './games/two/islands'
+import { ParkingSchool } from './games/cars/ParkingSchool'
+import { LotEscape } from './games/cars/LotEscape'
+import { exitLots, lessons } from './games/cars/parkingRules'
+import { ChessGame, Gomoku, Xiangqi } from './games/strategy/Strategy'
 
 function extended(previous: number, levels = previous + 12) {
   return { levels, newFrom: previous + 1 }
@@ -306,6 +310,46 @@ const newDuos: Game[] = [
   },
 ]
 
-export const games = [...originalGames, ...newCars, ...newDuos]
-export const carGames = [...newCars, ...originalGames.filter(game => game.group === 'Cars')]
-export const twoPlayerGames = [...newDuos, ...originalGames.filter(game => game.group === 'For two')]
+const parking: Game[] = [
+  {
+    id: 'school', name: 'Parking School', group: 'Cars', tag: '12 lessons', Play: ParkingSchool,
+    how: 'Park the yellow car inside the green bay. Point its nose along the arrow. Turn around the back wheels and leave space for the nose.',
+    modes: [
+      { name: 'Guided', levels: lessons.length, help: 'Follow the glowing buttons to practice turning and reversing.' },
+      { name: 'Driver', levels: lessons.length, help: 'Choose your own route. Tap Hint for the next move.' },
+    ],
+  },
+  {
+    id: 'escape', name: 'Lot Escape', group: 'Cars', tag: '12 sliding puzzles', Play: LotEscape,
+    how: 'Slide the red car to the exit on the right. Each vehicle moves only along its own lane.',
+    modes: [{ name: 'Puzzle', levels: exitLots.length, help: 'Drag a vehicle or tap it and choose an arrow. Hint shows one slide.' }],
+  },
+]
+
+const opponents: Game['modes'] = [
+  { name: 'Two players', levels: 1, help: 'Take turns on one device. Undo takes back one move.' },
+  { name: 'Easy', levels: 1, help: 'Play first against a beginner computer. Take back your last turn with Undo.' },
+  { name: 'Medium', levels: 1, help: 'Play first against a computer that looks for strong moves.' },
+  { name: 'Hard', levels: 1, help: 'Play first against a computer that also considers your replies.' },
+]
+
+const strategy: Game[] = [
+  {
+    id: 'chess', name: 'Chess', group: 'For two', tag: '1 or 2 players', Play: ChessGame, modes: opponents,
+    how: 'White moves first. Tap a piece, then a marked square. Trap the other king in check to win.',
+  },
+  {
+    id: 'xiangqi', name: 'Chinese Chess', group: 'For two', tag: '中国象棋 · 1–2 players', Play: Xiangqi, modes: opponents,
+    how: '中国象棋 · Red moves first. Tap a piece and a marked intersection. The generals cannot face each other. Win by leaving your opponent no legal move.',
+  },
+  {
+    id: 'gomoku', name: 'Gomoku', group: 'For two', tag: '五子棋 · 1–2 players', Play: Gomoku, modes: opponents,
+    how: '五子棋 · Black plays first. Make an unbroken line of five or more stones across, down or diagonally.',
+  },
+]
+
+const prior = [...originalGames, ...newCars, ...newDuos]
+export const games = [...prior, ...parking, ...strategy]
+export const gameShelf = [...strategy, ...parking, ...prior]
+export const carGames = [...parking, ...newCars, ...originalGames.filter(game => game.group === 'Cars')]
+export const twoPlayerGames = [...strategy, ...newDuos, ...originalGames.filter(game => game.group === 'For two')]

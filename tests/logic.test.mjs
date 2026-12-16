@@ -17,6 +17,87 @@ import { award, tapLane } from '../src/games/two/lights.ts'
 import { court, rally, serveBall } from '../src/games/two/court.ts'
 import { plantGarden, sow } from '../src/games/two/garden.ts'
 import { explore, guide, islands, landing, nearby } from '../src/games/two/islands.ts'
+import { lessons, drivingRoute, parked, steering, exitLots, vehicles, exitRoute, slides, escaped } from '../src/games/cars/parkingRules.ts'
+import { western, chinese, advance, repeated, royalChoice } from '../src/games/strategy/royal.ts'
+import { armyMoves, inCheck, moveArmy, startingArmy } from '../src/games/strategy/xiangqi.ts'
+import { fiveInARow, stoneChoice } from '../src/games/strategy/gomoku.ts'
+
+test('every parking lesson and sliding lot has a legal solution without overlap', () => {
+  for (const lesson of lessons) {
+    let car = lesson.start
+    assert.ok(!parked(lesson, car))
+    for (const move of drivingRoute(lesson, car)) {
+      car = steering(lesson, car).find(option => option.move === move).state
+      const front = neighbor(car.rear, 6, directions[car.direction])
+      assert.ok(front >= 0 && !lesson.cones.includes(front) && !lesson.cones.includes(car.rear))
+    }
+    assert.ok(parked(lesson, car))
+  }
+  for (const layout of exitLots) {
+    let cars = vehicles(layout)
+    assert.ok(!escaped(cars))
+    for (const { car, by } of exitRoute(cars)) {
+      cars = slides(cars).find(option => option.move.car === car && option.move.by === by).state
+      const occupied = cars.flatMap(v => range(v.length).map(i => v.at + i * v.step))
+      assert.equal(new Set(occupied).size, occupied.length)
+      assert.ok(occupied.every(i => i >= 0 && i < 36))
+    }
+    assert.ok(escaped(cars))
+  }
+})
+
+test('chess handles promotion choice, castling, en passant, checkmate and repetition', () => {
+  const play = (position, san) => advance(position, position.moves.find(move => move.san === san))
+  const promo = western('4k3/P7/8/8/8/8/8/4K3 w - - 0 1')
+  assert.deepEqual(promo.moves.filter(m => m.from === 8).map(m => m.promotion).sort(), ['b', 'n', 'q', 'r'])
+  const castle = ['e4', 'e5', 'Nf3', 'Nc6', 'Be2', 'Nf6', 'O-O'].reduce(play, western())
+  assert.deepEqual(castle.cells.slice(61), ['R', 'K', ''])
+  const ep = ['e4', 'a6', 'e5', 'd5', 'exd6'].reduce(play, western())
+  assert.equal(ep.cells[19], 'P')
+  assert.equal(ep.cells[27], '')
+  const threatened = ['f3', 'e5', 'g4'].reduce(play, western())
+  assert.equal(advance(threatened, royalChoice(threatened, 3)).ending.winner, 2)
+  const history = [western()]
+  for (const san of ['Nf3', 'Nf6', 'Ng1', 'Ng8', 'Nf3', 'Nf6', 'Ng1', 'Ng8']) {
+    history.push(play(history.at(-1), san))
+  }
+  assert.equal(repeated(history.slice(0, -1), history.at(-1)).winner, 0)
+})
+
+test('Chinese chess keeps generals shielded, respects horse legs, river and cannon screens', () => {
+  const setup = pieces => Object.assign(Array(90).fill(''), { 4: 'k', 85: 'K' }, pieces)
+  const options = (board, from) => armyMoves(board, 1).filter(m => m.from === from).map(m => m.to)
+  const shield = setup({ 40: 'R' })
+  assert.ok(!options(shield, 40).includes(39))
+  assert.ok(inCheck(moveArmy(shield, 40, 39), 1))
+  const blocked = setup({ 49: 'P', 82: 'H', 73: 'P', 47: 'E', 57: 'P' })
+  assert.ok(!options(blocked, 82).includes(65))
+  assert.ok(!options(blocked, 47).includes(31) && !options(blocked, 47).includes(67))
+  assert.ok(!options(blocked, 49).includes(50))
+  const screened = setup({ 49: 'P', 64: 'C', 37: 'P', 10: 'r' })
+  assert.ok(options(screened, 64).includes(10))
+  screened[37] = ''
+  assert.ok(!options(screened, 64).includes(10))
+  const start = armyMoves(startingArmy, 1)
+  const replies = start.reduce((n, m) => n + armyMoves(moveArmy(startingArmy, m.from, m.to), 2).length, 0)
+  assert.deepEqual([start.length, replies], [44, 1920])
+  const trapped = chinese(setup({ 12: 'R', 14: 'R', 49: 'P' }), 2)
+  assert.equal(trapped.check, false)
+  assert.equal(trapped.ending.winner, 1)
+})
+
+test('freestyle Gomoku blocks threats and prioritizes a winning line without wrapping rows', () => {
+  const board = Array(225).fill(0)
+  for (const i of [0, 1, 2, 3]) board[i] = 1
+  for (const mode of [2, 3]) assert.equal(stoneChoice(board, 2, mode), 4)
+  for (const i of [45, 61, 77, 93]) board[i] = 2
+  for (const mode of [1, 2, 3]) assert.equal(stoneChoice(board, 2, mode), 109)
+  board[109] = 2
+  assert.deepEqual(fiveInARow(board), [45, 61, 77, 93, 109])
+  board.fill(0)
+  board.fill(1, 13, 18)
+  assert.equal(fiveInARow(board), undefined)
+})
 
 test('opposite fingers within 50 ms tie; an early tap only costs a point in Cup mode', () => {
   const ready = tapLane({ phase: 'ready', first: 0 }, 1, 0)

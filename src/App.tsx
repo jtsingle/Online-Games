@@ -13,6 +13,8 @@ import './games/boards.css'
 import './games/arcade.css'
 import './games/cars/cars.css'
 import './games/two/two.css'
+import './games/strategy/strategy.css'
+import './games/tablet.css'
 
 type Session = { game: Game; mode: number; level: number; attempt: number }
 const linkedGame = () => games.find(g => `#${g.id}` === location.hash)

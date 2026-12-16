@@ -29,12 +29,18 @@ import three from './art/three.webp'
 import treasure from './art/treasure.webp'
 import picnic from './art/picnic.webp'
 import pebbles from './art/pebbles.webp'
+import school from './art/school.webp'
+import escape from './art/escape.webp'
+import chess from './art/chess.webp'
+import xiangqi from './art/xiangqi.webp'
+import gomoku from './art/gomoku.webp'
 
 export const covers = {
   pairs, snake, bricks, maze, bubbles, jigsaw, dots, four, runner, numbers, sudoku, words,
   drive, wash, garage, park, truck, delivery,
   race, road, horns, tow, traffic, bus,
   wheels, paddles, three, treasure, picnic, pebbles,
+  school, escape, chess, xiangqi, gomoku,
 }
 export const pictures = [
   runner, pairs, orchard, maze, bubbles, words, bricks, sudoku, numbers, dots, four, jigsaw,

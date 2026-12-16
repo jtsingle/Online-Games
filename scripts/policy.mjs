@@ -3,7 +3,8 @@ import { readFile, writeFile } from 'node:fs/promises'
 
 // Pages serves the meta policy; Cloudflare can also send response headers.
 const page = new URL('../dist/index.html', import.meta.url)
-const html = await readFile(page, 'utf8')
+const license = await readFile(new URL('../node_modules/chess.js/LICENSE', import.meta.url), 'utf8')
+const html = (await readFile(page, 'utf8')).replace('</body>', `<!-- chess.js\n${license} -->\n</body>`)
 const theme = html.match(/<script>([\s\S]*?)<\/script>/)?.[1]
 if (!theme?.includes('clawpilotTheme')) throw new Error('Could not hash the theme script')
 const hash = createHash('sha256').update(theme.replaceAll('\r\n', '\n')).digest('base64')

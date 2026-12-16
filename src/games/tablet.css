@@ -1,0 +1,46 @@
+/* The board width must account for the height of non-square playfields. */
+@media (min-width: 700px) and (min-height: 551px) {
+  .frame.playing { --gutter: clamp(24px, 3.5vw, 48px); max-width: 1376px; }
+  .playing .top { min-height: 78px; }
+  .playing .icon { width: 50px; height: 50px; }
+  .playing .game-heading h1 { font-size: 25px; }
+  .playing .game-heading small { font-size: 15px; }
+  .playing .play-stage {
+    --board: min(100%, calc((var(--usable) - 330px) * var(--shape, 1)));
+    width: min(100%, 890px);
+    min-height: calc(var(--usable) - 92px);
+    padding-block: 12px;
+    align-content: center;
+    gap: 20px;
+  }
+  .bricks { --shape: .85; }
+  .paddles { --shape: .8; }
+  .bus { --shape: .93; }
+  .xiangqi { --shape: .9; }
+  .jigsaw { --shape: 1.33; }
+  .playing .tools { gap: 16px; }
+  .playing .status { font-size: 19px; }
+  .playing .tools p, .playing .players span { font-size: 17px; }
+  .playing .arrows { grid-template-columns: repeat(4, minmax(52px, 80px)); gap: 12px; }
+  .playing .arrows button, .playing .key { min-height: 58px; }
+  .playing .mini { min-height: 48px; }
+  .playing .tray { width: min(100%, 420px); }
+  .playing .digits .key { width: 56px; }
+  .playing .school-keys button { min-height: 76px; font-size: 16px; }
+}
+@media (orientation: landscape) and (min-width: 700px) and (min-height: 551px) {
+  .playing .play-stage {
+    --board: min(100%, calc((var(--usable) - 120px) * var(--shape, 1)));
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr) clamp(270px, 29vw, 390px);
+    grid-template-areas: "board status" "board tools";
+    grid-template-rows: auto auto;
+    column-gap: clamp(20px, 3vw, 48px);
+  }
+  .playing .play-stage .status { width: 100%; align-self: end; }
+  .playing .play-stage .tools { align-self: start; }
+  .playing .digits.size-9 { max-width: 320px; }
+  .playing .digits.size-6 .key { width: min(48px, 14%); }
+  .playing .school-keys { grid-template-columns: repeat(2, 1fr); }
+  .playing .arrows { width: 100%; gap: 8px; grid-template-columns: repeat(4, 1fr); }
+}

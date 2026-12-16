@@ -1,0 +1,128 @@
+.play-stage:is(.chess, .xiangqi, .gomoku) {
+  --cp-ivory: var(--cp-surface);
+  --cp-ebony: var(--cp-text);
+  --cp-cherry: var(--cp-accent);
+  --cp-maple: color-mix(in srgb, var(--cp-warning) 33%, var(--cp-ivory));
+}
+html[data-theme="dark"] .play-stage:is(.chess, .xiangqi, .gomoku) {
+  --cp-ivory: var(--cp-text);
+  --cp-ebony: var(--cp-accent-fg);
+  --cp-cherry: color-mix(in srgb, var(--cp-danger) 60%, var(--cp-ebony));
+}
+.strategy-status i {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 1px solid var(--cp-border-strong);
+  background: var(--cp-ebony);
+}
+.strategy-status [data-color="White"] { background: var(--cp-ivory); }
+.strategy-status [data-color="Red"] { background: var(--cp-cherry); }
+.strategy-board {
+  color: var(--cp-ebony);
+  background: var(--cp-maple);
+  border-radius: 10px;
+  box-shadow: var(--cp-card-shadow), inset 0 0 0 2px var(--cp-border-strong);
+}
+.strategy-board .board-grid { position: absolute; inset: 0; }
+.strategy-board .board-grid button {
+  display: grid;
+  place-items: center;
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  border-radius: 0;
+  touch-action: none;
+  transition: none;
+}
+.strategy-board .board-grid button:active:not(:disabled) { transform: none; }
+.strategy-board .board-grid button:focus-visible { z-index: 1; }
+.chess-board .board-grid { grid-template: repeat(8, 1fr) / repeat(8, 1fr); }
+.chess-light { background: color-mix(in srgb, var(--cp-warning) 12%, var(--cp-ivory)); }
+.chess-shade { background: color-mix(in srgb, var(--cp-warning) 44%, var(--cp-ebony)); }
+.light-man { --cp-piece: var(--cp-ivory); --cp-piece-edge: var(--cp-ebony); }
+.dark-man { --cp-piece: var(--cp-ebony); --cp-piece-edge: var(--cp-ivory); }
+.chess-board .board-grid svg {
+  width: 88%;
+  height: 88%;
+  filter: drop-shadow(0 2px 1px var(--cp-highlight));
+}
+.chess-board small { position: absolute; font-size: max(8px, 1.65cqw); font-weight: 750; }
+.chess-shade small { color: var(--cp-ivory); }
+.chess-board .file { right: 3px; bottom: 1px; }
+.chess-board .rank { left: 3px; top: 1px; }
+.strategy-board .last-play { box-shadow: inset 0 0 0 50cqw color-mix(in srgb, var(--cp-warning) 45%, transparent); }
+.strategy-board .board-grid button[aria-pressed="true"] { box-shadow: inset 0 0 0 4px var(--cp-cherry); background: var(--cp-maple); }
+.strategy-board .capture::after, .strategy-board .checked::after {
+  position: absolute;
+  inset: 1%;
+  border: max(3px, .55cqw) solid var(--cp-cherry);
+  border-radius: 50%;
+  content: "";
+}
+.strategy-board .checked::after { border-radius: 8px; border-color: var(--cp-danger); }
+.strategy-board .destination::after {
+  position: absolute;
+  content: "";
+  width: 28%;
+  aspect-ratio: 1;
+  border: 2px solid var(--cp-ivory);
+  background: var(--cp-cherry);
+  border-radius: 50%;
+}
+.promotion {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  background: var(--cp-panel-strong);
+  color: var(--cp-text);
+  z-index: 2;
+}
+.promotion > div { display: flex; gap: 8px; }
+.promotion > div button { width: min(18cqw, 72px); min-width: 44px; background: var(--cp-maple); }
+.river-board { aspect-ratio: 9 / 10; }
+.river-board .board-grid { grid-template: repeat(10, 1fr) / repeat(9, 1fr); }
+.grid-lines { position: absolute; inset: 0; pointer-events: none; }
+.chinese-man {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 26%, var(--cp-ivory), var(--cp-maple));
+  font-size: 5.6cqw;
+  font-weight: 800;
+  line-height: 1;
+  width: 87%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: max(1.5px, .36cqw) solid currentColor;
+  box-shadow: 0 .4cqw 0 var(--cp-ebony), inset 0 0 0 .38cqw var(--cp-maple), inset 0 0 0 .56cqw currentColor;
+}
+.chinese-man[data-color="Red"] { color: var(--cp-cherry); }
+.gomoku-board .board-grid { grid-template: repeat(15, 1fr) / repeat(15, 1fr); touch-action: none; }
+.stone {
+  display: grid;
+  place-items: center;
+  width: 89%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 26%, var(--cp-border-strong), var(--cp-ebony) 48%);
+  box-shadow: 0 .3cqw .35cqw color-mix(in srgb, var(--cp-ebony) 45%, transparent);
+}
+.stone[data-color="White"] {
+  background: radial-gradient(circle at 35% 26%, var(--cp-ivory) 0 36%, var(--cp-border-strong) 105%);
+}
+.stone i { width: 34%; aspect-ratio: 1; border-radius: 50%; background: var(--cp-danger); }
+.stone.ghost { opacity: .6; }
+.winning-stone .stone { outline: 3px solid var(--cp-cherry); }
+.stone-count { display: flex; align-items: center; gap: 4px; font-weight: 650; }
+@media (orientation: portrait) and (max-height: 785px) {
+  .xiangqi { --board: min(100%, max(215px, (var(--usable) - 248px) * .9)); }
+  .tools .move-note { display: none; }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  .xiangqi { --board: min(100%, max(175px, (var(--usable) - 80px) * .9)); }
+  .strategy-status span { font-size: 13px; gap: 3px; }
+}

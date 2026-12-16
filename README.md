@@ -2,11 +2,23 @@
 
 [Play on GitHub Pages](https://jtsingle.github.io/Online-Games/) · [Deployment status](https://github.com/jtsingle/Online-Games/actions/workflows/pages.yml)
 
-Play 30 original browser games in one touch-first arcade. Open the link in Safari or Chrome. To keep it on your home screen, choose **Share → Add to Home Screen** on iPhone or **⋮ → Add to Home screen** on Android.
+Play 35 browser games in one touch-first arcade. On iPad, hold it upright for controls below the board, or turn it sideways for controls next to the board. Rotation keeps your current round. Choose **Share → Add to Home Screen** in Safari or **⋮ → Add to Home screen** on Android.
+
+## Board games
+
+Pick **Easy**, **Medium** or **Hard** to play against the computer. You move first. **Two players** lets you share one screen. Undo takes back a full turn against the computer, or one move in a shared game. All opponents run locally.
+
+| Game | How to play |
+| --- | --- |
+| [Chess](https://jtsingle.github.io/Online-Games/#chess) | White starts. Tap a piece to see its legal destinations. Castling, en passant and a choice of four promotions are supported. |
+| [Chinese Chess · 中国象棋](https://jtsingle.github.io/Online-Games/#xiangqi) | Red starts. Move on the intersections. Leaving the opponent without a legal move wins, even without check. |
+| [Gomoku · 五子棋](https://jtsingle.github.io/Online-Games/#gomoku) | Black starts. Tap an intersection or slide to aim. Freestyle rules: five or more in a line wins. |
+
+Chess uses [chess.js](https://github.com/jhlywa/chess.js) for move legality. The BSD license is included in both builds. The arcade automatically draws a chess game after threefold repetition or fifty moves without a capture or pawn move. Chinese Chess uses casual repetition rules: perpetual check loses, other threefold repetitions draw. Tournament chase adjudication is not included.
 
 ## [For two](https://jtsingle.github.io/Online-Games/#two)
 
-Share one phone or tablet. The first two games support simultaneous touch. The others are untimed, so you can pass the device between turns. The sun marks Player 1 and the moon marks Player 2.
+Share one phone or tablet. The three board games above also appear here. The first two games below support simultaneous touch. The others are untimed, so you can pass the device between turns.
 
 | Game | How to play |
 | --- | --- |
@@ -36,10 +48,12 @@ The first 18 games each have 12 more stages, for 216 additions without counting 
 
 ## [Car games](https://jtsingle.github.io/Online-Games/#cars)
 
-All 12 car games have a mode that lets kids take their time. For ages 5–8, try **Rookie** in Pocket Racers or **Guided** in Road Builder first. Select the second mode for more challenge.
+All 14 car games have a mode that lets kids take their time. For ages 5–8, try **Guided** in Parking School or **Rookie** in Pocket Racers first.
 
 | Game | How to start |
 | --- | --- |
+| [Parking School](https://jtsingle.github.io/Online-Games/#school) | Practice forward, reverse and quarter turns across 12 lessons. Match the car's direction to the arrow in the green bay. |
+| [Lot Escape](https://jtsingle.github.io/Online-Games/#escape) | Drag cars along their lanes, or tap a vehicle and an arrow. Clear a path for the red car in 12 puzzles. |
 | [Pocket Racers](https://jtsingle.github.io/Online-Games/#race) | Race the red star car. Tap Boost at the lightning bolts. In Rookie, both cars wait for you. |
 | [Road Builder](https://jtsingle.github.io/Online-Games/#road) | Turn the road pieces and watch your car drive the finished route. |
 | [Tow Truck Rescue](https://jtsingle.github.io/Online-Games/#tow) | Use the arrows to find each car and tow it home. Helper points out the next square. |
@@ -89,9 +103,10 @@ pnpm test
 pnpm build
 pnpm exec playwright install chromium webkit
 pnpm test:browser
+pnpm test:tablet
 ```
 
-The browser tests open a local production preview in isolated phone-sized contexts. They do not replace tests on physical phones. To test a deployment, set `ARCADE_URL` to its full HTTPS URL before running `pnpm test:browser`.
+The browser checks open an isolated production preview. `test:tablet` checks WebKit in portrait and landscape at five iPad Air and Pro viewport sizes and runs playthroughs on two of them. These checks do not replace tests on physical devices. To test a deployment, set `ARCADE_URL` to its full HTTPS URL before running either browser script.
 
 Run `pnpm offline` to generate a standalone `bundle.html` with all artwork and sounds embedded. Open it in a desktop browser without a network connection. It is separate from the hosted build and has its own local saves.
 

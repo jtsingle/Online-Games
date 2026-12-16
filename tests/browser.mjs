@@ -52,7 +52,7 @@ async function play(browser, url, width, height, colorScheme) {
   }
   await page.goto(url)
   await page.locator('.tile').first().waitFor()
-  assert.equal(await page.locator('.tile').count(), 30)
+  assert.equal(await page.locator('.tile').count(), 35)
   await page.evaluate(() => Promise.all(Array.from(document.images, image => image.decode())))
   await tap('Favorite Animal Pairs')
   await tap('Favorites')
@@ -168,7 +168,17 @@ async function play(browser, url, width, height, colorScheme) {
   assert.ok(page.url().endsWith('#cars'))
   await page.reload()
   await page.locator('.car-feature').waitFor()
-  assert.equal(await page.locator('.tile').count(), 12)
+  assert.equal(await page.locator('.tile').count(), 14)
+  await start('Parking School')
+  await tap('Forward')
+  await tap('Reverse')
+  await tap('Undo')
+  await tap('Forward')
+  await leave('Parked perfectly!')
+  await start('Lot Escape')
+  await tap('Hint')
+  await page.locator('.slide-to.suggested').tap()
+  await leave('Clear road!')
   await start('Pocket Racers')
   await tap('Start race')
   for (let i = 0; i < 3; i++) await tap('Boost')
@@ -243,7 +253,7 @@ async function play(browser, url, width, height, colorScheme) {
   await leave('All delivered!')
   assert.ok(page.url().endsWith('#cars'))
   await tap('All games')
-  assert.equal(await page.locator('.tile').count(), 30)
+  assert.equal(await page.locator('.tile').count(), 35)
   await tap('Number Merge')
   await page.locator('.level-choice').tap()
   await dialog.getByText('New levels', { exact: true }).waitFor()
@@ -285,7 +295,22 @@ async function play(browser, url, width, height, colorScheme) {
   assert.ok(page.url().endsWith('#two'))
   await page.reload()
   await page.locator('.team-feature').waitFor()
-  assert.equal(await page.locator('.tile').count(), 8)
+  assert.equal(await page.locator('.tile').count(), 11)
+  const square = coord => page.locator(`[data-square="${coord}"]`).tap()
+  await start('Chess')
+  for (const at of ['f2', 'f3', 'e7', 'e5', 'g2', 'g4', 'd8', 'h4']) await square(at)
+  await leave('Player 2 wins!')
+  await start('Chinese Chess')
+  await square('b0')
+  await square('c2')
+  await tap('Flip board')
+  await page.locator('[data-square="c2"] .chinese-man').waitFor()
+  await tap('Undo')
+  await page.locator('[data-square="b0"] .chinese-man').waitFor()
+  await leave()
+  await start('Gomoku')
+  for (const at of [112, 97, 113, 98, 114, 99, 115, 100, 116]) await page.locator(`[data-point="${at}"]`).tap()
+  await leave('Player 1 wins!')
   await start('Sun & Moon')
   for (const cell of [1, 4, 2, 5, 3]) await tap(`Square ${cell}`)
   await leave('Player 1 wins!')
@@ -327,16 +352,73 @@ async function play(browser, url, width, height, colorScheme) {
   assert.ok(page.url().endsWith('#two'))
   assert.deepEqual(faults, [])
   assert.equal(await page.locator('.warning').count(), 0)
-  console.log(`${browser.browserType().name()} ${width}x${height}: 30 games, controls, sound settings and progress passed`)
+  console.log(`${browser.browserType().name()} ${width}x${height}: 35 games, controls, sound settings and progress passed`)
+  await page.close()
+}
+
+async function tablets(browser, url) {
+  const sizes = [[820, 1180], [834, 1194], [834, 1210], [1024, 1366], [1032, 1376]]
+  const rotations = sizes.flatMap(([width, height]) => [{ width, height }, { width: height, height: width }])
+  const page = await browser.newPage({ viewport: rotations[0], isMobile: true, hasTouch: true })
+  const faults = []
+  page.on('pageerror', error => faults.push(error.message))
+  await page.goto(url)
+  await page.locator('.shelf').waitFor()
+  const games = await page.locator('.tile-open').evaluateAll(items => items.map(item => item.getAttribute('aria-label')))
+  assert.equal(games.length, 35)
+  const tap = name => page.getByRole('button', { name, exact: true }).tap()
+  for (const name of games) {
+    await tap(name)
+    const panel = page.getByRole('dialog')
+    if (await panel.locator('.segments').count()) await panel.locator('.segments button').last().tap()
+    if (await panel.locator('.level-choice').count()) {
+      await panel.locator('.level-choice').tap()
+      await panel.locator('.level-picker').first().locator('button').last().tap()
+    }
+    await panel.getByRole('button', { name: 'Play', exact: true }).tap()
+    await page.locator('.play-stage .board').waitFor()
+    const round = await page.locator('.game-heading').innerText()
+    for (const viewport of rotations) {
+      await page.setViewportSize(viewport)
+      const issues = await page.evaluate(() => {
+        const problems = []
+        const box = selector => document.querySelector(selector).getBoundingClientRect()
+        const board = box('.board'), tools = box('.tools')
+        if (Math.min(board.width, board.height) < 400) problems.push('undersized board')
+        if (innerWidth > innerHeight ? tools.left < board.right - 1 : tools.top < board.bottom - 1) problems.push('overlap')
+        for (const target of document.querySelectorAll('.top,.board,.tools,.status,.tools button,.status button')) {
+          const r = target.getBoundingClientRect()
+          if (r.width && (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1)) {
+            problems.push(`${target.className} outside viewport`)
+          }
+        }
+        if (document.documentElement.scrollWidth > innerWidth) problems.push('horizontal scroll')
+        return problems
+      })
+      assert.deepEqual(issues, [], `${name} ${viewport.width}x${viewport.height}: ${issues.join(', ')}`)
+    }
+    assert.equal(await page.locator('.game-heading').innerText(), round)
+    await tap('Pause')
+    await panel.getByRole('button', { name: 'All games', exact: true }).tap()
+    await page.locator('.shelf').waitFor()
+  }
+  assert.deepEqual(faults, [])
+  console.log(`${games.length * rotations.length} tablet layouts passed with rotation and pause controls`)
+  await page.close()
 }
 
 const server = process.env.ARCADE_URL ? null : await preview({ preview: { host: '127.0.0.1', port: 0 } })
 const url = process.env.ARCADE_URL ?? server.resolvedUrls.local[0]
 try {
-  for (const engine of [webkit, chromium]) {
+  const tablet = process.argv.includes('--tablet')
+  for (const engine of tablet ? [webkit] : [webkit, chromium]) {
     const browser = await engine.launch()
     try {
-      if (engine === webkit) await play(browser, url, 390, 844, 'light')
+      if (tablet) {
+        await tablets(browser, url)
+        await play(browser, url, 820, 1180, 'light')
+        await play(browser, url, 1376, 1032, 'dark')
+      } else if (engine === webkit) await play(browser, url, 390, 844, 'light')
       else await play(browser, url, 360, 740, 'dark')
     } finally {
       await browser.close()
