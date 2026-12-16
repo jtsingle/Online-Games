@@ -31,6 +31,13 @@ import { TowTruck } from './games/cars/TowTruck'
 import { TrafficTown } from './games/cars/TrafficTown'
 import { CountingBus } from './games/cars/CountingBus'
 import { roadPlans, rescueMaps } from './games/cars/streets'
+import { ReadySetWheels } from './games/two/ReadySetWheels'
+import { PocketPaddles } from './games/two/PocketPaddles'
+import { SunMoon } from './games/two/SunMoon'
+import { PicnicPairs } from './games/two/PicnicPairs'
+import { PebbleGarden } from './games/two/PebbleGarden'
+import { TreasureTeam } from './games/two/TreasureTeam'
+import { islands } from './games/two/islands'
 
 function extended(previous: number, levels = previous + 12) {
   return { levels, newFrom: previous + 1 }
@@ -244,5 +251,61 @@ const newCars: Game[] = [
   },
 ]
 
-export const games = [...originalGames, ...newCars]
+export const teamFeature: Game = {
+  id: 'treasure', name: 'Treasure Team', group: 'For two', tag: 'Co-op · 12 maps', Play: TreasureTeam,
+  how: 'Player 1 moves Fox. Player 2 moves Bear. Take turns tapping a nearby square. Find both keys to open the gates, then collect both stars.',
+  modes: [
+    { name: 'Follow', levels: islands.length, help: 'Follow the arrow. A friend who reaches a key or star waits for the other.' },
+    { name: 'Explore', levels: islands.length, help: 'Choose your own paths. Ask for a hint when you need one.' },
+  ],
+}
+
+const newDuos: Game[] = [
+  {
+    id: 'wheels', name: 'Ready Set Wheels', group: 'For two', tag: 'Tap together', Play: ReadySetWheels,
+    how: 'Sit side by side. Tap your own lane to get ready. When the light turns green, tap again. The quicker car moves ahead!',
+    modes: [
+      { name: 'Friendly', levels: 1, help: 'First to 3 points wins. If someone taps early, try that round again.' },
+      { name: 'Cup', levels: 1, help: 'First to 5 points wins. Tap too soon and the other car gets the point.' },
+    ],
+  },
+  {
+    id: 'paddles', name: 'Pocket Paddles', group: 'For two', tag: 'Play together', Play: PocketPaddles,
+    how: 'Put the phone between you. Player 1 slides on the bottom half, Player 2 on the top. Tap Serve, then bounce the ball past the other paddle.',
+    modes: [
+      { name: 'Gentle', levels: 1, help: 'Wide paddles and a slower ball. First to 3 points wins.' },
+      { name: 'Speedy', levels: 1, help: 'A faster rally with smaller paddles. First to 5 points wins.' },
+    ],
+  },
+  {
+    id: 'three', name: 'Sun & Moon', group: 'For two', tag: 'Tic-tac-toe', Play: SunMoon,
+    how: 'Take turns tapping empty spaces. Line up your symbols across, down or diagonally.',
+    modes: [
+      { name: '3 × 3', levels: 1, help: 'Get three in a row.' },
+      { name: '4 × 4', levels: 1, help: 'Get three in a row on a bigger board.' },
+      { name: '5 × 5', levels: 1, help: 'Get four in a row.' },
+    ],
+  },
+  teamFeature,
+  {
+    id: 'picnic', name: 'Picnic Pairs', group: 'For two', tag: 'Match snacks', Play: PicnicPairs,
+    how: 'Flip two cards. A match earns one point and another turn. Miss and pass the phone. Most pairs wins!',
+    modes: [
+      { name: 'Little', levels: 1, help: 'Look together before hiding the cards. Find 3 pairs.' },
+      { name: 'Lunch', levels: 1, help: 'Find 6 pairs without a peek.' },
+      { name: 'Feast', levels: 1, help: 'Remember 10 pairs on the biggest picnic blanket.' },
+    ],
+  },
+  {
+    id: 'pebbles', name: 'Pebble Garden', group: 'For two', tag: 'Turn strategy', Play: PebbleGarden,
+    how: 'Tap a cup in your row. Drop its stones one by one along the arrows, skipping the other basket. Finish in your basket for another turn. Most stones wins.',
+    modes: [
+      { name: 'Sprout', levels: 1, help: 'Four cups each. When one row empties, everyone keeps the stones left in their own row.' },
+      { name: 'Capture', levels: 1, help: 'Five cups each. Land in your own empty cup facing stones to collect both cups. Leftover stones go to their owners.' },
+    ],
+  },
+]
+
+export const games = [...originalGames, ...newCars, ...newDuos]
 export const carGames = [...newCars, ...originalGames.filter(game => game.group === 'Cars')]
+export const twoPlayerGames = [...newDuos, ...originalGames.filter(game => game.group === 'For two')]

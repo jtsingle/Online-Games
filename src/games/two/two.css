@@ -1,0 +1,186 @@
+.solar-board {
+  display: grid;
+  padding: 3%;
+  gap: 2%;
+  background: linear-gradient(135deg, var(--cp-sun), var(--cp-bg-elevated));
+}
+.solar-board button {
+  display: grid;
+  place-items: center;
+  color: var(--cp-team);
+  background: var(--cp-surface);
+  border: 1px solid var(--cp-border);
+  box-shadow: inset 0 3px 0 var(--cp-surface-soft);
+}
+.solar-board svg { width: 64%; height: 64%; fill: color-mix(in srgb, var(--cp-team) 16%, var(--cp-surface)); animation: bump .23s; }
+.solar-board .solar-win { border: 3px solid var(--cp-team); background: var(--cp-sun); }
+.picnic-board {
+  background-color: var(--cp-surface);
+  background-image: linear-gradient(90deg, var(--cp-highlight) 50%, transparent 50%),
+    linear-gradient(var(--cp-highlight) 50%, transparent 50%);
+  background-size: 24px 24px;
+}
+.picnic-board .pair-card.open { background: var(--cp-bg-elevated); }
+.picnic-board .pair-card[data-player] {
+  background: color-mix(in srgb, var(--cp-team) 12%, var(--cp-surface));
+  border-color: var(--cp-team);
+}
+.snack-owner { position: absolute; right: 2px; top: 2px; color: var(--cp-team); }
+.snack-owner svg { width: 5cqw; height: 5cqw; }
+
+.pebble-board {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 3%;
+  padding: 3%;
+  background: var(--cp-sun);
+  aspect-ratio: 1.16;
+}
+.pebble-row { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.pebble-row[data-player="1"] { flex-direction: column-reverse; }
+.pebble-route {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  color: var(--cp-team);
+  padding-inline: 6px;
+}
+.pebble-row[data-player="2"] .pebble-route { flex-direction: row-reverse; }
+.pebble-route > svg:nth-child(2) { width: 32px; height: 32px; }
+.pebble-route span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: .625rem;
+  background: var(--cp-surface);
+  width: 28%;
+  min-height: 34px;
+  font-weight: 750;
+  font-size: 18px;
+}
+.pebble-cups { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1.5%; min-height: 0; }
+.pebble-cups button {
+  border: 2px solid var(--cp-team);
+  background: var(--cp-surface);
+  border-radius: 40% / 30%;
+  min-height: 0;
+  box-shadow: inset 0 4px 0 var(--cp-highlight);
+}
+.pebble-cups button:disabled { border-color: var(--cp-border); background: var(--cp-bg-elevated); }
+.pebble-cups svg { width: 100%; height: 100%; }
+.pebble-cups circle { fill: var(--cp-link); }
+.pebble-cups circle:nth-child(2n) { fill: var(--cp-accent); }
+.pebble-cups circle:nth-child(3n) { fill: var(--cp-success); }
+.pebble-cups circle:nth-child(4n) { fill: var(--cp-warning); }
+.pebble-cups .help-glow { box-shadow: inset 0 0 0 4px var(--cp-warning); }
+
+.island-board {
+  display: grid;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 2.5%;
+  background: var(--cp-cloud);
+}
+.shore {
+  display: grid;
+  grid-template: repeat(3, minmax(0, 1fr)) / repeat(6, minmax(0, 1fr));
+  gap: 3px;
+  padding: 4px;
+  background: var(--cp-field);
+  border-radius: 16px;
+}
+.shore button {
+  display: grid;
+  place-items: center;
+  position: relative;
+  background: var(--cp-bg-elevated);
+  color: var(--cp-text-muted);
+  box-shadow: var(--cp-card-shadow);
+}
+.shore button:enabled { color: var(--cp-team); }
+.shore svg { height: 62%; width: 62%; }
+.shore button.woods { background: var(--cp-field); box-shadow: none; }
+.shore .pine { fill: var(--cp-success); color: var(--cp-success); opacity: .58; }
+.shore .gold-key, .shore .island-star { stroke: var(--cp-text); fill: var(--cp-warning); stroke-width: 1.6; }
+.shore .explorer { background: var(--cp-sun); border: 3px solid var(--cp-team); font-size: 9cqw; line-height: 1; }
+.shore .trail-tip { box-shadow: inset 0 0 0 4px var(--cp-team); }
+.shore i { background: var(--cp-team); width: 22%; aspect-ratio: 1; border-radius: 50%; }
+
+.dash-board {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5%;
+  padding: 0 4%;
+  background: var(--cp-field);
+}
+.dash-lane {
+  display: grid;
+  grid-template-rows: 1fr 24%;
+  min-width: 0;
+  touch-action: none;
+  background: var(--cp-road);
+  border-radius: 0;
+  border-inline: 3px solid var(--cp-paper);
+}
+.dash-lane:active:not(:disabled) { transform: none; }
+.dash-lane > svg { width: 100%; height: 100%; }
+.dash-car { transition: transform .45s ease-out; }
+.lane-control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cp-paper);
+  color: var(--cp-ink);
+  gap: 8px;
+  font-size: 6cqw;
+  font-weight: 800;
+  border-top: 6px solid var(--cp-team);
+}
+.lane-control svg { width: 8cqw; height: 8cqw; color: var(--cp-team); }
+.dash-lane:active .lane-control { background: var(--cp-sun); }
+.start-light {
+  position: absolute;
+  left: 50%;
+  top: 35%;
+  translate: -50% -50%;
+  width: 19%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 5px solid var(--cp-ink);
+  box-shadow: 0 0 0 3px var(--cp-paper);
+  background: var(--cp-warning);
+  color: var(--cp-ink);
+  pointer-events: none;
+}
+.start-light svg { width: 62%; height: 62%; }
+.start-light[data-signal="wait"] { background: var(--cp-danger); color: var(--cp-paper); }
+.start-light[data-signal="go"] { background: var(--cp-success); color: var(--cp-paper); }
+.dash-board[data-phase="go"] .lane-control { box-shadow: inset 0 0 0 5px var(--cp-success); }
+
+.play-stage.paddles { --board: min(100%, 430px, max(200px, (var(--usable) - 284px) * .8)); }
+.paddle-table {
+  aspect-ratio: 320 / 400;
+  background: linear-gradient(var(--cp-field), var(--cp-cloud) 42% 58%, var(--cp-accent-soft)), var(--cp-surface);
+}
+.paddle-control {
+  position: absolute;
+  inset: 50% 0 0;
+  touch-action: none;
+  cursor: ew-resize;
+}
+.paddle-control:last-child { inset: 0 0 50%; }
+.paddles .hop:disabled { background: var(--cp-surface); color: var(--cp-text); }
+@media (max-height: 730px) {
+  .play-stage.paddles { --board: min(100%, max(184px, (var(--usable) - 228px) * .8)); }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  .play-stage.paddles { --board: min(100%, max(161px, (var(--usable) - 80px) * .8)); }
+}
+@media (orientation: landscape) and (max-height: 360px) {
+  .treasure .island-board { gap: 0; }
+  .shore { padding: 0; gap: 0; }
+  .shore button:not(.woods) { border-radius: 6px; }
+}

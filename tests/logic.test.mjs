@@ -13,6 +13,67 @@ import { driveStep, starLane, truckStep } from '../src/games/cars/tracks.ts'
 import { deliveryOrder, washSpots } from '../src/games/cars/jobs.ts'
 import { boost, canBoost, circuit, raceStep, startingLine } from '../src/games/cars/racing.ts'
 import { rescueMaps, roadPlans, roadPuzzle, rotateRoad, routeTo, town } from '../src/games/cars/streets.ts'
+import { award, tapLane } from '../src/games/two/lights.ts'
+import { court, rally, serveBall } from '../src/games/two/court.ts'
+import { plantGarden, sow } from '../src/games/two/garden.ts'
+import { explore, guide, islands, landing, nearby } from '../src/games/two/islands.ts'
+
+test('opposite fingers within 50 ms tie; an early tap only costs a point in Cup mode', () => {
+  const ready = tapLane({ phase: 'ready', first: 0 }, 1, 0)
+  assert.equal(tapLane(ready, 1, 20), ready)
+  const early = tapLane(tapLane(ready, 2, 30), 1, 45)
+  assert.equal(award(early, false).point, 0)
+  assert.equal(award(early, true).point, 2)
+  const first = tapLane({ phase: 'go' }, 2, 500)
+  assert.equal(award(tapLane(first, 1, 550), true).point, 0)
+  assert.equal(award(tapLane(first, 1, 551), true).point, 2)
+})
+
+test('both halves return shots at the paddle edge, and missing gives the other player a point', () => {
+  for (const round of [0, 1]) {
+    const ball = serveBall(0, round)
+    ball.y = round ? court.height - court.inset - 11 : court.inset + 11
+    const paddles = round ? [160, 70] : [70, 160]
+    const hit = rally(ball, paddles, 88, .04)
+    assert.equal(hit.bounced, true)
+    assert.ok(hit.ball.vy * ball.vy < 0)
+    let miss = rally(ball, paddles.reverse(), 88, .04)
+    for (let i = 0; !miss.point && i < 30; i++) miss = rally(miss.ball, paddles, 88, .04)
+    assert.equal(miss.point, round + 1)
+  }
+})
+
+test('sowing awards another turn, skips the opposite basket, and sweeps both rows after a capture', () => {
+  const sprout = plantGarden(false)
+  const bonus = sow(sprout, 2)
+  assert.ok(bonus.extra)
+  assert.equal(bonus.next.turn, 1)
+  const wrap = sow({ ...sprout, cups: [1, 0, 0, 6, 0, 2, 2, 2, 2, 1] }, 3)
+  assert.deepEqual(wrap.drops.map(drop => drop.at), [4, 5, 6, 7, 8, 0])
+  const capture = sow({ ...plantGarden(true), cups: [1, 0, 0, 0, 0, 8, 1, 2, 1, 4, 1, 12] }, 0)
+  assert.equal(capture.captured, 5)
+  assert.equal(capture.done, true)
+  assert.deepEqual(capture.next.cups, [0, 0, 0, 0, 0, 13, 0, 0, 0, 0, 0, 17])
+})
+
+test('all islands require both keys and can be completed by following the hints', () => {
+  for (const shores of islands) {
+    for (const shore of shores) {
+      const reachable = new Set([shore.indexOf('S')])
+      for (const at of reachable) for (const step of nearby(shore, at, false)) reachable.add(step)
+      assert.ok(reachable.has(shore.indexOf('K')))
+      assert.ok(!reachable.has(shore.indexOf('T')))
+    }
+    let team = landing(shores)
+    for (let i = 0; i < 64; i++) {
+      const move = explore(shores, team, guide(shores, team))
+      team = move.team
+      if (move.done) break
+    }
+    assert.ok(team.keys.every(Boolean))
+    assert.ok(team.positions.every((position, i) => shores[i][position] === 'T'))
+  }
+})
 
 test('rookie races wait for a tap; timely boosts win either mode on every circuit', () => {
   for (let level = 1; level <= 12; level++) for (const sprint of [false, true]) {

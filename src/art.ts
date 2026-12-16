@@ -23,11 +23,18 @@ import horns from './art/horns.webp'
 import tow from './art/tow.webp'
 import traffic from './art/traffic.webp'
 import bus from './art/bus.webp'
+import wheels from './art/wheels.webp'
+import paddles from './art/paddles.webp'
+import three from './art/three.webp'
+import treasure from './art/treasure.webp'
+import picnic from './art/picnic.webp'
+import pebbles from './art/pebbles.webp'
 
 export const covers = {
   pairs, snake, bricks, maze, bubbles, jigsaw, dots, four, runner, numbers, sudoku, words,
   drive, wash, garage, park, truck, delivery,
   race, road, horns, tow, traffic, bus,
+  wheels, paddles, three, treasure, picnic, pebbles,
 }
 export const pictures = [
   runner, pairs, orchard, maze, bubbles, words, bricks, sudoku, numbers, dots, four, jigsaw,

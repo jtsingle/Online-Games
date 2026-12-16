@@ -2,7 +2,22 @@
 
 [Play on GitHub Pages](https://jtsingle.github.io/Online-Games/) · [Deployment status](https://github.com/jtsingle/Online-Games/actions/workflows/pages.yml)
 
-Play 24 original browser games in one touch-first arcade. Open the link in Safari or Chrome. To keep it on your home screen, choose **Share → Add to Home Screen** on iPhone or **⋮ → Add to Home screen** on Android.
+Play 30 original browser games in one touch-first arcade. Open the link in Safari or Chrome. To keep it on your home screen, choose **Share → Add to Home Screen** on iPhone or **⋮ → Add to Home screen** on Android.
+
+## [For two](https://jtsingle.github.io/Online-Games/#two)
+
+Share one phone or tablet. The first two games support simultaneous touch. The others are untimed, so you can pass the device between turns. The sun marks Player 1 and the moon marks Player 2.
+
+| Game | How to play |
+| --- | --- |
+| [Ready Set Wheels](https://jtsingle.github.io/Online-Games/#wheels) | Sit side by side. Each player taps a lane to get ready, then taps again on green. Ties replay the round. On a keyboard use A and L. |
+| [Pocket Paddles](https://jtsingle.github.io/Online-Games/#paddles) | Place the phone between you. Drag on your own half to return the ball. Player 1 takes the bottom (A/D), Player 2 the top (left/right arrows). Press Serve or Space to begin each point. |
+| [Sun & Moon](https://jtsingle.github.io/Online-Games/#three) | Line up three symbols on a 3×3 or 4×4 board, or four on a 5×5 board. |
+| [Treasure Team](https://jtsingle.github.io/Online-Games/#treasure) | Help Fox and Bear find both keys and both stars across 12 maps. Follow shows the next step. Explore lets you ask for a hint. |
+| [Picnic Pairs](https://jtsingle.github.io/Online-Games/#picnic) | Match snacks to earn a point and another turn. Switch after a miss. Little lets you study the cards together. |
+| [Pebble Garden](https://jtsingle.github.io/Online-Games/#pebbles) | Pick a cup on your row. Stones move along the arrows, skipping the other basket. Finish in your basket to go again. Capture mode also rewards landing in an empty cup across from stones. |
+| [Dots & Boxes](https://jtsingle.github.io/Online-Games/#dots) | Tap a line. Closing a box earns another turn. Play a friend or the computer. |
+| [Four in a Row](https://jtsingle.github.io/Online-Games/#four) | Take turns on one phone or play against either computer difficulty. |
 
 ## Find the new levels
 
@@ -48,8 +63,6 @@ All 12 car games have a mode that lets kids take their time. For ages 5–8, try
 | [Maze Trail](https://jtsingle.github.io/Online-Games/#maze) | Guide the fox to a star. Explorer offers footprints and hints. |
 | [Bubble Garden](https://jtsingle.github.io/Online-Games/#bubbles) | Pop touching shapes with unlimited or limited moves. |
 | [Picture Puzzles](https://jtsingle.github.io/Online-Games/#jigsaw) | Drag each piece or tap it and its space. Choose from 24 pictures and three sizes. |
-| [Dots & Boxes](https://jtsingle.github.io/Online-Games/#dots) | Tap a line. Closing a box earns another turn. Play a friend or the computer. |
-| [Four in a Row](https://jtsingle.github.io/Online-Games/#four) | Take turns on one phone or play against either computer difficulty. |
 | [Cloud Hop](https://jtsingle.github.io/Online-Games/#runner) | Jump or double jump for stars. Gentle mode has unlimited rescues. |
 | [Number Merge](https://jtsingle.github.io/Online-Games/#numbers) | Combine equal tiles. Choose a target from 32 to 4096 or reduce a starting board to one tile. |
 | [Mini Sudoku](https://jtsingle.github.io/Online-Games/#sudoku) | Start with fruit on a 4×4 board, or try 6×6 and 9×9 with notes. |

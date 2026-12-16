@@ -137,6 +137,8 @@ button:not(:disabled), input { -webkit-tap-highlight-color: var(--cp-highlight);
 .phone-label { display: none; }
 .spotlight.car-feature img { width: 58%; object-position: 50% 65%; }
 .spotlight.car-feature::after { background: linear-gradient(90deg, var(--cp-bg-elevated) 42%, transparent 63%); }
+.spotlight.team-feature img { width: 54%; object-position: 50% 47%; }
+.spotlight.team-feature::after { background: linear-gradient(90deg, var(--cp-bg-elevated) 46%, transparent 63%); }
 .shelf { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 20px; }
 .tile {
   overflow: hidden;
@@ -282,6 +284,8 @@ html[data-theme="dark"] .scrim { background: var(--cp-overlay); }
   .phone-label { display: inline; }
   .spotlight.car-feature img { width: 69%; object-position: 31% 60%; }
   .spotlight.car-feature::after { background: linear-gradient(94deg, var(--cp-bg-elevated) 32%, transparent 64%); }
+  .spotlight.team-feature img { width: 58%; }
+  .spotlight.team-feature::after { background: linear-gradient(92deg, var(--cp-bg-elevated) 42%, transparent 59%); }
   .filters button:last-child { margin-left: 0; min-width: 44px; }
   .wide-label, .count { display: none; }
   .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
@@ -292,6 +296,10 @@ html[data-theme="dark"] .scrim { background: var(--cp-overlay); }
   .favorite::before { inset: 8px; }
   .start-icon { width: 28px; }
   .start-icon svg { width: 13px; }
+}
+@media (min-width: 360px) and (max-width: 700px) {
+  .filters [aria-label="For two"] .phone-label { display: none; }
+  .filters [aria-label="For two"] .wide-label { display: inline; }
 }
 @media (max-width: 450px) {
   .panel { padding: 16px; gap: 12px; }

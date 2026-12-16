@@ -1,19 +1,25 @@
 import { range, shuffle } from './grid.ts'
 
 const lanes = [3, 2, 4, 1, 5, 0, 6]
-const lines: number[][] = []
-for (const cell of range(42)) {
-  for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [-1, 1]]) {
-    const col = cell % 7 + 3 * dx
-    const row = Math.floor(cell / 7) + 3 * dy
-    if (col < 0 || col > 6 || row > 5) continue
-    lines.push(range(4).map(i => cell + i * (dx + dy * 7)))
+export function boardLines(width: number, height: number, count: number) {
+  const rows: number[][] = []
+  for (const cell of range(width * height)) {
+    for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [-1, 1]]) {
+      const col = cell % width + (count - 1) * dx
+      const row = Math.floor(cell / width) + (count - 1) * dy
+      if (col < 0 || col >= width || row >= height) continue
+      rows.push(range(count).map(i => cell + i * (dx + dy * width)))
+    }
   }
+  return rows
 }
 
-export function fourLine(cells: number[]) {
+export function winningLine(cells: number[], lines: number[][]) {
   return lines.find(line => cells[line[0]] && line.every(i => cells[i] === cells[line[0]]))
 }
+
+const lines = boardLines(7, 6, 4)
+export const fourLine = (cells: number[]) => winningLine(cells, lines)
 
 export function dropDisc(cells: number[], column: number, player: number) {
   const next = [...cells]

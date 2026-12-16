@@ -5,6 +5,28 @@ import { makeMaze } from '../src/games/puzzles.ts'
 import { wordBoard } from '../src/games/wordSearch.ts'
 import { parkingLot } from '../src/games/cars/lots.ts'
 
+async function checkTwoTouches(page) {
+  const { x, y, width, height } = await page.locator('.paddle-table').boundingBox()
+  const input = await page.context().newCDPSession(page)
+  const finger = (id, col, row) => ({ id, x: x + width * col, y: y + height * row })
+  try {
+    await input.send('Input.dispatchTouchEvent', {
+      type: 'touchStart', touchPoints: [finger(1, .25, .8), finger(2, .75, .2)],
+    })
+    // Crossing the center line must not exchange paddle ownership.
+    await input.send('Input.dispatchTouchEvent', {
+      type: 'touchMove', touchPoints: [finger(1, .75, .2), finger(2, .25, .8)],
+    })
+    await input.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await page.waitForFunction(() => {
+      const [bottom, top] = document.querySelectorAll('.paddle-control')
+      return Number(bottom.getAttribute('aria-valuenow')) > 220 && Number(top.getAttribute('aria-valuenow')) < 100
+    })
+  } finally {
+    await input.detach()
+  }
+}
+
 async function play(browser, url, width, height, colorScheme) {
   const page = await browser.newPage({ viewport: { width, height }, isMobile: true, hasTouch: true, colorScheme })
   page.setDefaultTimeout(6000)
@@ -30,7 +52,7 @@ async function play(browser, url, width, height, colorScheme) {
   }
   await page.goto(url)
   await page.locator('.tile').first().waitFor()
-  assert.equal(await page.locator('.tile').count(), 24)
+  assert.equal(await page.locator('.tile').count(), 30)
   await page.evaluate(() => Promise.all(Array.from(document.images, image => image.decode())))
   await tap('Favorite Animal Pairs')
   await tap('Favorites')
@@ -221,7 +243,7 @@ async function play(browser, url, width, height, colorScheme) {
   await leave('All delivered!')
   assert.ok(page.url().endsWith('#cars'))
   await tap('All games')
-  assert.equal(await page.locator('.tile').count(), 24)
+  assert.equal(await page.locator('.tile').count(), 30)
   await tap('Number Merge')
   await page.locator('.level-choice').tap()
   await dialog.getByText('New levels', { exact: true }).waitFor()
@@ -258,9 +280,54 @@ async function play(browser, url, width, height, colorScheme) {
   await tap('Play')
   await page.locator('.game-heading').getByText('Classic · Level 36').waitFor()
   await leave()
+
+  await tap('For two')
+  assert.ok(page.url().endsWith('#two'))
+  await page.reload()
+  await page.locator('.team-feature').waitFor()
+  assert.equal(await page.locator('.tile').count(), 8)
+  await start('Sun & Moon')
+  for (const cell of [1, 4, 2, 5, 3]) await tap(`Square ${cell}`)
+  await leave('Player 1 wins!')
+  await start('Picnic Pairs')
+  const snacks = page.locator('.picnic-board .pair-card')
+  const deck = await snacks.allTextContents()
+  await tap('Hide & play')
+  await snacks.first().tap()
+  await snacks.nth(deck.findIndex(snack => snack !== deck[0])).tap()
+  await page.locator('.players [data-player="2"][aria-current="true"]').waitFor()
+  for (const snack of new Set(deck)) {
+    await snacks.nth(deck.indexOf(snack)).tap()
+    await snacks.nth(deck.lastIndexOf(snack)).tap()
+  }
+  await leave('Player 2 wins!')
+  await start('Pebble Garden')
+  await tap('Player 1, cup 3: 2 stones')
+  await page.getByText('Basket! Player 1 goes again.').waitFor()
+  await tap('Player 1, cup 1: 2 stones')
+  await page.getByText('Player 2, pick a cup.').waitFor()
+  await leave()
+  await start('Treasure Team')
+  for (let i = 0; i < 10; i++) await page.locator('.trail-tip').tap()
+  await tap('Next level')
+  await page.locator('.game-heading').getByText('Follow · Level 2').waitFor()
+  await leave()
+  await start('Ready Set Wheels')
+  await tap('Player 1 lane')
+  await tap('Player 2 lane')
+  await page.locator('.dash-board[data-phase="go"]').waitFor()
+  await tap('Player 2 lane')
+  await page.getByText('Player 2 scores!').waitFor()
+  await leave()
+  await start('Pocket Paddles')
+  if (browser.browserType().name() === 'chromium') await checkTwoTouches(page)
+  await tap('Serve')
+  await page.getByText('Player 1 scores!').waitFor()
+  await leave()
+  assert.ok(page.url().endsWith('#two'))
   assert.deepEqual(faults, [])
   assert.equal(await page.locator('.warning').count(), 0)
-  console.log(`${browser.browserType().name()} ${width}x${height}: 24 games, controls, sound settings and progress passed`)
+  console.log(`${browser.browserType().name()} ${width}x${height}: 30 games, controls, sound settings and progress passed`)
 }
 
 const server = process.env.ARCADE_URL ? null : await preview({ preview: { host: '127.0.0.1', port: 0 } })

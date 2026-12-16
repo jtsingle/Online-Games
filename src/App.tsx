@@ -12,15 +12,23 @@ import './games/puzzles.css'
 import './games/boards.css'
 import './games/arcade.css'
 import './games/cars/cars.css'
+import './games/two/two.css'
 
 type Session = { game: Game; mode: number; level: number; attempt: number }
 const linkedGame = () => games.find(g => `#${g.id}` === location.hash)
-const carShelf = () => location.hash === '#cars' || linkedGame()?.group === 'Cars'
-const shelfUrl = (cars: boolean) => location.pathname + location.search + (cars ? '#cars' : '')
+const shelfLinks: Partial<Record<Group, string>> = { Cars: '#cars', 'For two': '#two' }
+const shelfUrl = (group: Group) => location.pathname + location.search + (shelfLinks[group] ?? '')
+
+function linkedShelf(previous: Group = 'All games'): Group {
+  const group = linkedGame()?.group
+  if (location.hash === '#cars' || group === 'Cars') return 'Cars'
+  if (location.hash === '#two' || group === 'For two') return 'For two'
+  return shelfLinks[previous] ? 'All games' : previous
+}
 
 export default function App() {
   const { profile, update, warning } = useProfile()
-  const [group, select] = useState<Group>(() => carShelf() ? 'Cars' : 'All games')
+  const [group, select] = useState<Group>(() => linkedShelf())
   const [picked, pick] = useState<Game | undefined>(linkedGame)
   const [session, setSession] = useState<Session>()
   const [settingsOpen, showSettings] = useState(false)
@@ -50,7 +58,7 @@ export default function App() {
     }
     function goBack() {
       setSession(undefined)
-      select(previous => carShelf() ? 'Cars' : previous === 'Cars' ? 'All games' : previous)
+      select(linkedShelf)
       pick(linkedGame())
       pause(false)
       setResult(undefined)
@@ -101,13 +109,13 @@ export default function App() {
 
   function selectShelf(value: Group) {
     select(value)
-    history.replaceState(null, '', shelfUrl(value === 'Cars'))
+    history.replaceState(null, '', shelfUrl(value))
   }
 
   function start(game: Game, mode: number, level: number) {
     if (!session) {
       scroll.current = window.scrollY
-      if (location.hash) history.replaceState(null, '', shelfUrl(group === 'Cars'))
+      if (location.hash) history.replaceState(null, '', shelfUrl(group))
       history.pushState({ round: game.id }, '', `#${game.id}`)
     }
     ended.current = false
@@ -129,7 +137,7 @@ export default function App() {
 
   function closeOptions() {
     pick(undefined)
-    if (!session && location.hash) history.replaceState(null, '', shelfUrl(group === 'Cars'))
+    if (!session && location.hash) history.replaceState(null, '', shelfUrl(group))
   }
 
   const home = () => history.back()

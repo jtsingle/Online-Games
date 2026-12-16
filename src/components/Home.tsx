@@ -1,6 +1,6 @@
 import { CarFront, Gamepad2, Heart, Play, Sparkles, UsersRound } from 'lucide-react'
 import { covers, orchard } from '../art'
-import { carFeature, carGames, featured, games } from '../library'
+import { carFeature, carGames, featured, games, teamFeature, twoPlayerGames } from '../library'
 import type { Game } from '../model'
 import { currentMode, progress, type Profile } from '../progress'
 
@@ -27,19 +27,23 @@ export function Brand() {
 
 export function Home({ profile, group, select, choose, start, favorite }: Props) {
   const cars = group === 'Cars'
-  const listed = cars ? carGames : games.filter(game => group === 'All games' || group === game.group ||
+  const together = group === 'For two'
+  const listed = cars ? carGames : together ? twoPlayerGames : games.filter(game => group === 'All games' || group === game.group ||
     (group === 'Favorites' && profile.favorites.includes(game.id)))
-  const pick = cars ? carFeature : featured
+  const pick = cars ? carFeature : together ? teamFeature : featured
   const featuredMode = currentMode(profile, pick)
   const next = progress(profile, pick, featuredMode).next
   return (
     <main className="lobby">
-      <section className={`spotlight ${cars ? 'car-feature' : ''}`} aria-label="Featured game">
-        <img src={cars ? covers.drive : orchard} alt="" fetchPriority="high" />
+      <section className={`spotlight ${cars ? 'car-feature' : together ? 'team-feature' : ''}`} aria-label="Featured game">
+        <img src={cars || together ? covers[pick.id] : orchard} alt="" fetchPriority="high" />
         <div>
-          <div className="eyebrow">{cars ? <><CarFront size={18} /> Car games</> : <><Sparkles size={16} /> Featured game</>}</div>
+          <div className="eyebrow">
+            {cars ? <><CarFront size={18} /> Car games</> : together ? <><UsersRound size={18} /> For two</> :
+              <><Sparkles size={16} /> Featured game</>}
+          </div>
           <h2>{pick.name}</h2>
-          <p>{cars ? 'Collect the gold stars' : `${featured.modes[0].levels} levels & endless play`}</p>
+          <p>{cars ? 'Collect the gold stars' : together ? 'Team up on one phone' : `${featured.modes[0].levels} levels & endless play`}</p>
           <button className="primary" onClick={() => start(pick, featuredMode, next)}>
             <Play size={19} fill="currentColor" /> {next === 1 ? 'Play now' : `Play level ${next}`}
           </button>
