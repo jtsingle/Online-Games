@@ -33,7 +33,22 @@ function loadProfile() {
   try {
     const text = localStorage.getItem(key)
     if (!text) return { profile, warning: '' }
-    return { profile: schema.parse(JSON.parse(text)), warning: '' }
+    const saved = schema.parse(JSON.parse(text))
+    // These pairs of modes now have identical rules. Keep both sets of wins and the most recent level.
+    for (const id of ['school', 'park', 'tow', 'treasure', 'pairs']) {
+      const first = saved.stages[`${id}:0`]
+      const second = saved.stages[`${id}:1`]
+      if (second) {
+        saved.stages[`${id}:0`] = {
+          next: saved.modes[id] === 1 || !first ? second.next : first.next,
+          best: Math.max(first?.best ?? 0, second.best),
+          cleared: [...new Set([...(first?.cleared ?? []), ...second.cleared])],
+        }
+        delete saved.stages[`${id}:1`]
+      }
+      if (saved.modes[id] === 1) saved.modes[id] = 0
+    }
+    return { profile: saved, warning: '' }
   } catch (error) {
     console.error('Unable to load local progress:', error)
     return { profile, warning: 'Could not read saved progress. You can still play without saving.' }

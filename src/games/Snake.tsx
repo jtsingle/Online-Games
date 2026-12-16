@@ -52,7 +52,7 @@ export function Snake({ level, mode, paused, finish }: PlayProps) {
     if (next.status === 'won') {
       finish({ cleared: true, title: 'Orchard cleared!', score, message: `You picked ${next.eaten} apples for ${score} points.` })
     } else if (next.status === 'lost') {
-      finish({ cleared: false, title: 'Nice run!', score, message: `${next.eaten} apples and ${score} points. Try turning a little sooner.` })
+      finish({ cleared: false, title: 'Nice run!', score, message: `${next.eaten} apples and ${score} points.` })
     } else if (next.status !== 'moving') audio.play('bump')
     else if (next.eaten > eaten) audio.play('pop')
   }, tick)

@@ -40,7 +40,7 @@ export function Bricks({ level, mode, paused, finish }: PlayProps) {
     if (next.status === 'won') {
       finish({ cleared: true, title: 'Every brick cleared!', score: next.score, message: `${next.score} points and ${next.lives} hearts left.` })
     } else if (next.status === 'lost') {
-      finish({ cleared: false, title: 'Nice bounce!', score: next.score, message: `${next.score} points. ${next.blocks.length} bricks left. Try aiming with the paddle edges.` })
+      finish({ cleared: false, title: 'Nice bounce!', score: next.score, message: `${next.score} points. ${next.blocks.length} bricks left.` })
     } else if (cue) audio.play(cue)
   })
 
@@ -102,7 +102,6 @@ export function Bricks({ level, mode, paused, finish }: PlayProps) {
             return <Icon key={i} x={d.x - 9} y={d.y - 9} width="18" height="18"
               color={d.gift === 'heart' ? 'var(--cp-danger)' : 'var(--cp-warning)'} fill="currentColor" />
           })}
-          {!moving && <path d={`M${paddle} ${ball.y - 12} l${paddle > 160 ? -32 : 32} -80`} stroke="var(--cp-accent)" strokeDasharray="3 7" strokeWidth="2" />}
           <circle cx={ball.x} cy={ball.y} r={field.radius} fill="url(#shine)" stroke="var(--cp-accent)" />
           <rect x={paddle - width / 2} y={field.paddleY} width={width} height="13" rx="6" fill={wide ? 'var(--cp-warning)' : 'var(--cp-accent)'} />
           <rect x={paddle - width / 2 + 3} y={field.paddleY + 2} width={width - 6} height="4" rx="2" fill="var(--cp-surface)" opacity=".4" />

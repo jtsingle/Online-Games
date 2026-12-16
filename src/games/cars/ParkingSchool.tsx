@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { ArrowDown, ArrowUp, CornerUpLeft, CornerUpRight, Lightbulb, ParkingSquare, TrafficCone, Undo2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, CornerUpLeft, CornerUpRight, ParkingSquare, TrafficCone, Undo2 } from 'lucide-react'
 import { audio } from '../../audio'
 import type { PlayProps } from '../../model'
 import { range } from '../grid'
 import { useKey } from '../hooks'
-import { drivingRoute, lessons, parked, steering, type CarPose, type Control } from './parkingRules'
+import { lessons, parked, steering, type CarPose, type Control } from './parkingRules'
 import { center } from './streets'
 import { TopCar } from './Vehicles'
 
@@ -19,20 +19,17 @@ function pose({ rear, direction }: CarPose) {
   return `translate(${center(rear, 6)}) rotate(${direction * 90}) translate(0 -50)`
 }
 
-export function ParkingSchool({ level, mode, finish, paused }: PlayProps) {
+export function ParkingSchool({ level, finish, paused }: PlayProps) {
   const lot = lessons[level - 1]
   const [history, update] = useState([lot.start])
-  const [hint, showHint] = useState(false)
   const [blocked, bump] = useState(false)
   const car = history[history.length - 1]
-  const guide = mode === 0 || hint ? drivingRoute(lot, car)[0] : undefined
 
   function drive(action: Control) {
     if (paused || parked(lot, car)) return
     const next = steering(lot, car).find(choice => choice.move === action)
     if (!next) { bump(true); audio.play('bump'); return }
     bump(false)
-    showHint(false)
     update([...history, next.state])
     if (parked(lot, next.state)) {
       finish({ cleared: true, title: 'Parked perfectly!', message: `You lined up the car in ${history.length} moves.` })
@@ -46,7 +43,7 @@ export function ParkingSchool({ level, mode, finish, paused }: PlayProps) {
     <>
       <div className="status"><span><ParkingSquare />Moves: {history.length - 1}</span>
         <button className="plain mini" disabled={history.length === 1} onClick={() => {
-          update(history.slice(0, -1)); showHint(false); bump(false)
+          update(history.slice(0, -1)); bump(false)
         }}><Undo2 />Undo</button>
       </div>
       <div className="board car-scene school-lot">
@@ -75,15 +72,12 @@ export function ParkingSchool({ level, mode, finish, paused }: PlayProps) {
       <div className="tools">
         <div className="school-keys" data-game="">
           {pedals.map(({ action, label, Icon }) => (
-            <button key={action} className={`key ${action === guide ? 'cue' : ''}`} onClick={() => drive(action)}>
+            <button key={action} className="key" onClick={() => drive(action)}>
               <Icon />{label}
             </button>
           ))}
         </div>
-        <div className="tool-line">
-          <p role="status">{blocked ? 'Not enough room. Try another way.' : 'Match the arrows in the green bay.'}</p>
-          {!!mode && <button className="plain mini" onClick={() => { showHint(true); bump(false) }}><Lightbulb />Hint</button>}
-        </div>
+        {blocked && <p role="status">Not enough room.</p>}
       </div>
     </>
   )

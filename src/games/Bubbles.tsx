@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { Flower2, Heart, Leaf, Lightbulb, Moon, Star, Sun } from 'lucide-react'
+import { Flower2, Heart, Leaf, Moon, Star, Sun } from 'lucide-react'
 import { audio } from '../audio'
 import type { PlayProps } from '../model'
 import { range } from './grid'
 import { useDelay } from './hooks'
-import { bestCluster, cluster, garden, refill } from './puzzles'
+import { cluster, garden, refill } from './puzzles'
 
 const shapes = [Heart, Star, Leaf, Moon, Sun]
 const names = ['heart', 'star', 'leaf', 'moon', 'sun']
@@ -17,7 +17,6 @@ export function Bubbles({ level, mode, paused, finish }: PlayProps) {
   const [popped, count] = useState(0)
   const [moves, setMoves] = useState(budget)
   const [score, setScore] = useState(0)
-  const [hint, setHint] = useState(new Set<number>())
   const [miss, setMiss] = useState(-1)
   const [burst, setBurst] = useState(new Set<number>())
   useDelay(!paused && burst.size > 0, 180, () => {
@@ -27,7 +26,6 @@ export function Bubbles({ level, mode, paused, finish }: PlayProps) {
   function pop(cell: number) {
     if (paused || burst.size) return
     const group = cluster(cells, size, cell)
-    setHint(new Set())
     if (group.size < 2) { setMiss(cell); audio.play('bump'); return }
     setMiss(-1)
     setBurst(group)
@@ -40,7 +38,7 @@ export function Bubbles({ level, mode, paused, finish }: PlayProps) {
     if (next >= target) {
       finish({ cleared: true, title: 'Garden in bloom!', message: `You reached the goal and scored ${points} points.`, score: points })
     } else if (mode && moves === 1) {
-      finish({ cleared: false, title: 'Out of moves', message: `${next} of ${target}. Try the largest groups first.`, score: points })
+      finish({ cleared: false, title: 'Out of moves', message: `${next} of ${target}. You scored ${points} points.`, score: points })
     } else audio.play(group.size >= 5 ? 'star' : 'pop')
   }
   return (
@@ -54,7 +52,7 @@ export function Bubbles({ level, mode, paused, finish }: PlayProps) {
           {cells.map((color, i) => {
             const Shape = shapes[color]
             return (
-              <button key={`${color}-${i}`} className={`bubble type-${color} ${hint.has(i) ? 'lit' : ''} ${burst.has(i) ? 'burst' : ''} ${miss === i ? 'miss' : ''}`}
+              <button key={`${color}-${i}`} className={`bubble type-${color} ${burst.has(i) ? 'burst' : ''} ${miss === i ? 'miss' : ''}`}
                 aria-label={`${names[color]} bubble ${i + 1}`} onClick={() => pop(i)}>
                 <Shape fill="currentColor" size="45%" strokeWidth={1} />
               </button>
@@ -65,9 +63,6 @@ export function Bubbles({ level, mode, paused, finish }: PlayProps) {
       <div className="tools">
         <p aria-live="polite">{miss >= 0 ? 'That one needs a matching neighbor.' : Bonus ?
           `Matching ${bonusName} count twice!` : 'Pop two or more touching shapes.'}</p>
-        <button className="secondary mini" onClick={() => { setMiss(-1); setHint(bestCluster(cells, size)) }} disabled={burst.size > 0}>
-          <Lightbulb />Hint
-        </button>
       </div>
     </>
   )

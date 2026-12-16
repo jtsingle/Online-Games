@@ -8,22 +8,21 @@ import { Emblem, TopCar } from './Vehicles'
 
 const paint = ['var(--cp-danger)', 'var(--cp-warning)', 'var(--cp-success)', 'var(--cp-link)']
 
-export function Parking({ level, mode, paused, finish }: PlayProps) {
+export function Parking({ level, paused, finish }: PlayProps) {
   const [lot] = useState(() => parkingLot(level))
   const { size, paths, trees } = lot
   const [state, update] = useState(() => emptyLot(lot))
   const live = useRef(state)
   const last = useRef(-1)
-  const { travel, active } = state
+  const { travel } = state
   const parked = paths.filter((route, i) => travel[i].at(-1) === route.at(-1)).length
   const x = (i: number) => (i % size) * 100 + 50
   const y = (i: number) => Math.floor(i / size) * 100 + 50
   const points = (path: number[]) => path.map(i => `${x(i)},${y(i)}`).join(' ')
-  const hint = paths[active][travel[active].length]
 
   function visit(cell: number) {
     if (paused) return
-    const next = parkAt(lot, live.current, cell, !mode)
+    const next = parkAt(lot, live.current, cell)
     if (next === live.current) return
     live.current = next
     update(next)
@@ -67,10 +66,9 @@ export function Parking({ level, mode, paused, finish }: PlayProps) {
             const done = goal === head
             return (
               <g key={i} strokeLinecap="round" strokeLinejoin="round">
-                {!mode && <polyline points={points(path)} fill="none" stroke={paint[i]} strokeWidth="9" strokeDasharray="5 19" />}
                 <rect x={x(goal) - 39} y={y(goal) - 39} width="78" height="78" rx="13" stroke={paint[i]} strokeWidth="8" fill="none" />
                 {!done && <Emblem shape={i} x={x(goal)} y={y(goal)} size={43} />}
-                <polyline points={points(travel[i])} fill="none" stroke={paint[i]} strokeWidth="17" />
+                {travel[i].length > 1 && <polyline points={points(travel[i])} fill="none" stroke={paint[i]} strokeWidth="17" />}
                 <circle cx={x(path[0])} cy={y(path[0])} r="12" fill={paint[i]} />
                 <g transform={`translate(${x(head)} ${y(head)}) scale(1.1)`}><TopCar paint={paint[i]} shape={i} /></g>
                 {done && <Check x={x(goal) + 5} y={y(goal) - 39} color="var(--cp-paper)" width={34} height={34} strokeWidth={4} />}
@@ -80,12 +78,12 @@ export function Parking({ level, mode, paused, finish }: PlayProps) {
         </svg>
         <div className="board-grid" style={{ gridTemplateColumns: `repeat(${size}, 1fr)` }}>
           {range(size ** 2).map(i => (
-            <button key={i} aria-label={`Parking square ${i + 1}`} className={!mode && i === hint ? 'next-square' : ''}
+            <button key={i} aria-label={`Parking square ${i + 1}`}
               onClick={e => { if (!e.detail) visit(i) }} />
           ))}
         </div>
       </div>
-      <div className="tools"><p>{mode ? 'Draw paths from cars to matching spots.' : 'Follow the glowing squares. Tap or draw.'}</p></div>
+      <div className="tools"><p>Draw paths from cars to matching spots.</p></div>
     </>
   )
 }

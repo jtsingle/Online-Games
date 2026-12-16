@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Lightbulb, Square } from 'lucide-react'
+import { Square } from 'lucide-react'
 import { audio } from '../audio'
 import type { PlayProps } from '../model'
 import { chainBoard, chooseEdge, drawEdge, newBoxes } from './duels'
@@ -12,7 +12,6 @@ export function Dots({ level, mode, paused, finish }: PlayProps) {
   const [state, setState] = useState(() => puzzle ? chainBoard(level) : newBoxes(level + 1))
   const n = Math.sqrt(state.boxes.length)
   const [bonus, setBonus] = useState(false)
-  const [hint, show] = useState(-1)
   const [miss, setMiss] = useState(false)
   const { edges, player, owners, last } = state
   const scores = [1, 2].map(p => owners.filter(o => o === p).length)
@@ -24,7 +23,6 @@ export function Dots({ level, mode, paused, finish }: PlayProps) {
     const earned = player === next.player
     if (puzzle && !earned) { setMiss(true); audio.play('bump'); return }
     setMiss(false)
-    show(-1)
     setBonus(earned)
     setState(next)
     audio.play(earned ? 'match' : 'step')
@@ -51,7 +49,6 @@ export function Dots({ level, mode, paused, finish }: PlayProps) {
       {puzzle ? (
         <div className="status">
           <span><Square />{scores[0]} / {owners.length} boxes</span>
-          <button className="plain mini" disabled={done} onClick={() => show(chooseEdge(state))}><Lightbulb />Hint</button>
         </div>
       ) : <Players turn={player} computer={!!mode} scores={scores} />}
       <div className="board box-board" data-game="">
@@ -68,7 +65,7 @@ export function Dots({ level, mode, paused, finish }: PlayProps) {
             const stride = horizontal ? n : n + 1
             const row = Math.floor(index / stride), col = index % stride
             return (
-              <button key={i} className={`edge ${horizontal ? 'across' : 'down'} ${i === (puzzle ? hint : last) ? 'latest' : ''}`}
+              <button key={i} className={`edge ${horizontal ? 'across' : 'down'} ${!puzzle && i === last ? 'latest' : ''}`}
                 style={{ left: percent(col), top: percent(row), [horizontal ? 'width' : 'height']: size }}
                 aria-label={`${horizontal ? 'Across' : 'Down'} row ${row + 1} column ${col + 1}`}
                 data-player={owner} disabled={!!owner || computer || done} onClick={() => draw(i)} />
@@ -80,7 +77,7 @@ export function Dots({ level, mode, paused, finish }: PlayProps) {
         </div>
       </div>
       <div className="tools">
-        {puzzle ? <p aria-live="polite">{miss ? 'Try a box with three sides.' : 'Close a box on every move.'}</p> : <>
+        {puzzle ? <p aria-live="polite">{miss ? 'That line did not close a box.' : 'Close a box on every move.'}</p> : <>
           <p aria-live="polite"><strong>{done ? 'All boxes filled!' : computer ? 'Computer is thinking…' :
             `Player ${player}, ${bonus ? 'go again!' : 'tap a line.'}`}</strong></p>
           <p>Close a box to claim it and take another turn.</p>

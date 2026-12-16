@@ -95,18 +95,7 @@ export function makeMaze(level: number, mode: number) {
       goal = to
     }
   }
-  // Root the tree at the exit. Each hint follows exactly one edge towards it.
-  const hints = Array<number>(paths.length).fill(-1)
-  const queue = [goal]
-  hints[goal] = goal
-  for (const cell of queue) {
-    for (const next of paths[cell]) {
-      if (hints[next] !== -1) continue
-      hints[next] = cell
-      queue.push(next)
-    }
-  }
-  return { size, paths, goal, hints, start }
+  return { size, paths, goal, start }
 }
 
 export function garden(level: number) {

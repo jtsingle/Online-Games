@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { Check, Eye, EyeOff, PawPrint } from 'lucide-react'
+import { Check, PawPrint } from 'lucide-react'
 import { audio } from '../audio'
 import type { PlayProps } from '../model'
 import { shuffle } from './grid'
 import { pairBoards } from './puzzles'
 import { useDelay } from './hooks'
 
-export function Pairs({ level, mode, paused, finish }: PlayProps) {
+export function Pairs({ level, paused, finish }: PlayProps) {
   const { count, faces: animals } = pairBoards[level - 1]
   const cols = count === 3 || count === 6 ? 3 : 4
   const [deck] = useState(() => {
@@ -15,14 +15,11 @@ export function Pairs({ level, mode, paused, finish }: PlayProps) {
   })
   const [up, flip] = useState<number[]>([])
   const [found, match] = useState<string[]>([])
-  const [peeking, peek] = useState(mode === 0)
   const [turns, turn] = useState(0)
-  useDelay(!paused && peeking, 3000, () => peek(false))
   useDelay(!paused && up.length === 2, 780, () => flip([]))
 
   function choose(i: number) {
     if (paused || up.length === 2 || up.includes(i) || found.includes(deck[i])) return
-    if (peeking) peek(false)
     if (!up.length) {
       audio.play('flip')
       flip([i])
@@ -48,7 +45,7 @@ export function Pairs({ level, mode, paused, finish }: PlayProps) {
         <div className="board-grid" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, gridTemplateRows: `repeat(${deck.length / cols}, 1fr)` }}>
           {deck.map((face, i) => {
             const matched = found.includes(face)
-            const visible = peeking || up.includes(i) || matched
+            const visible = up.includes(i) || matched
             return (
               <button key={i} className={`pair-card ${visible ? 'open' : ''} ${matched ? 'matched' : ''}`}
                 aria-label={visible ? `${face}${matched ? ' matched' : ''}` : `Card ${i + 1}`}
@@ -61,10 +58,7 @@ export function Pairs({ level, mode, paused, finish }: PlayProps) {
         </div>
       </div>
       <div className="tools">
-        <p>{peeking ? 'Remember the animals!' : 'Tap two cards to find a pair.'}</p>
-        {mode === 0 && <button className="secondary mini" disabled={up.length > 0} onClick={() => peek(!peeking)}>
-          {peeking ? <><EyeOff />Hide</> : <><Eye />Peek</>}
-        </button>}
+        <p>Tap two cards to find a pair.</p>
       </div>
     </>
   )

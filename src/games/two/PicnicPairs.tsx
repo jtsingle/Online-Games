@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { EyeOff, Utensils } from 'lucide-react'
+import { Utensils } from 'lucide-react'
 import { audio } from '../../audio'
 import type { PlayProps } from '../../model'
 import { shuffle } from '../grid'
@@ -15,7 +15,6 @@ export function PicnicPairs({ mode, paused, finish }: PlayProps) {
     const menu = shuffle(snacks).slice(0, count)
     return shuffle([...menu, ...menu])
   })
-  const [preview, peek] = useState(mode === 0)
   const [turn, pass] = useState(1)
   const [owners, claim] = useState<Record<string, number>>({})
   const [up, flip] = useState<number[]>([])
@@ -29,7 +28,7 @@ export function PicnicPairs({ mode, paused, finish }: PlayProps) {
   })
   function choose(i: number) {
     const snack = deck[i]
-    if (paused || preview || miss || up.includes(i) || owners[snack]) return
+    if (paused || miss || up.includes(i) || owners[snack]) return
     if (!up.length) {
       flip([i])
       again(false)
@@ -60,11 +59,11 @@ export function PicnicPairs({ mode, paused, finish }: PlayProps) {
         <div className="board-grid" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
           {deck.map((snack, i) => {
             const owner = owners[snack]
-            const visible = preview || up.includes(i) || !!owner
+            const visible = up.includes(i) || !!owner
             return (
               <button key={i} className={`pair-card ${visible ? 'open' : ''}`} data-player={owner}
                 aria-label={`Card ${i + 1}${visible ? `, ${snack}` : ''}${owner ? `, Player ${owner}` : ''}`}
-                disabled={preview || !!owner || miss} onClick={() => choose(i)}>
+                disabled={!!owner || miss} onClick={() => choose(i)}>
                 {visible ? <span className="bump">{snack}</span> : <Utensils size="40%" />}
                 {owner && <span className="snack-owner"><Player player={owner} /></span>}
               </button>
@@ -73,11 +72,8 @@ export function PicnicPairs({ mode, paused, finish }: PlayProps) {
         </div>
       </div>
       <div className="tools">
-        {preview ? <>
-          <p>Look together. Remember the snacks!</p>
-          <button className="primary" onClick={() => peek(false)}><EyeOff size={19} />Hide &amp; play</button>
-        </> : <p aria-live="polite"><strong>{miss ? `Pass to Player ${3 - turn}.` : bonus ?
-          `A pair! Player ${turn} goes again.` : `Player ${turn}, pick ${up.length ? 'one more' : 'two cards'}.`}</strong></p>}
+        <p aria-live="polite"><strong>{miss ? `Pass to Player ${3 - turn}.` : bonus ?
+          `A pair! Player ${turn} goes again.` : `Player ${turn}, pick ${up.length ? 'one more' : 'two cards'}.`}</strong></p>
       </div>
     </>
   )

@@ -1,5 +1,5 @@
 import { useRef, useState, type PointerEvent } from 'react'
-import { Eye, Puzzle } from 'lucide-react'
+import { Puzzle } from 'lucide-react'
 import { audio } from '../audio'
 import { pictures } from '../art'
 import type { PlayProps } from '../model'
@@ -36,7 +36,6 @@ export function Jigsaw({ mode, level, paused, finish }: PlayProps) {
   const [paths] = useState(() => range(size ** 2).map(i => outline(i, size)))
   const [placed, place] = useState<number[]>([])
   const [picked, pick] = useState(-1)
-  const [preview, show] = useState(false)
   const [wrong, miss] = useState(-1)
   const [pointer, drag] = useState<{ x: number; y: number }>()
   const start = useRef({ x: 0, y: 0 })
@@ -44,13 +43,11 @@ export function Jigsaw({ mode, level, paused, finish }: PlayProps) {
 
   function select(i: number) {
     pick(i)
-    show(false)
     miss(-1)
     audio.play('flip')
   }
   function drop(target: number, piece = picked) {
     if (paused || piece < 0 || target < 0 || placed.includes(piece)) return
-    show(false)
     if (target !== piece) { miss(target); audio.play('bump'); return }
     place([...placed, piece])
     miss(-1)
@@ -77,25 +74,21 @@ export function Jigsaw({ mode, level, paused, finish }: PlayProps) {
   }
   return (
     <>
-      <div className="status"><span><Puzzle />{placed.length} / {paths.length} pieces</span>
-        <button className="plain mini" aria-pressed={preview} onClick={() => show(!preview)}>
-          <Eye />{preview ? 'Hide' : 'Preview'}
-        </button>
-      </div>
+      <div className="status"><span><Puzzle />{placed.length} / {paths.length} pieces</span></div>
       <div className="board picture-board" ref={board} data-game="">
         <svg viewBox={`0 0 ${fullWidth} ${fullHeight}`} aria-hidden>
           <defs>
             <clipPath id="completed">{placed.map(i => <path key={i} d={paths[i]} />)}</clipPath>
           </defs>
-          <image href={picture} width={fullWidth} height={fullHeight} preserveAspectRatio="xMidYMid slice" opacity={mode ? .07 : .23} />
-          <image href={picture} width={fullWidth} height={fullHeight} preserveAspectRatio="xMidYMid slice" clipPath={preview ? undefined : 'url(#completed)'} />
-          {!preview && paths.map((d, i) => (
+          {placed.length > 0 && <image href={picture} width={fullWidth} height={fullHeight}
+            preserveAspectRatio="xMidYMid slice" clipPath="url(#completed)" />}
+          {paths.map((d, i) => (
             <path key={i} d={d} stroke={wrong === i ? 'var(--cp-danger)' : 'var(--cp-border-strong)'} strokeWidth={wrong === i ? 3 : 1} fill="none" />
           ))}
         </svg>
         <div className="board-grid" style={{ gridTemplateColumns: `repeat(${size}, 1fr)` }}>
           {paths.map((_, i) => (
-            <button key={i} disabled={placed.includes(i)} aria-label={`Space ${i + 1}`} onClick={() => { show(false); drop(i) }} />
+            <button key={i} disabled={placed.includes(i)} aria-label={`Space ${i + 1}`} onClick={() => drop(i)} />
           ))}
         </div>
       </div>

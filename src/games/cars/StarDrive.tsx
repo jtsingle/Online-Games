@@ -93,10 +93,10 @@ export function StarDrive({ level, mode, paused, finish, paint = 'var(--cp-dange
       </div>
       <div className="tools" data-game="">
         <div className="steer">
-          <button className={`key ${!mode && target < lane ? 'cue' : ''}`} disabled={lane === 0} aria-label="Steer left" onClick={() => change(lane - 1)}><ArrowLeft /></button>
-          <button className={`key ${!mode && target > lane ? 'cue' : ''}`} disabled={lane === 2} aria-label="Steer right" onClick={() => change(lane + 1)}><ArrowRight /></button>
+          <button className="key" disabled={lane === 0} aria-label="Steer left" onClick={() => change(lane - 1)}><ArrowLeft /></button>
+          <button className="key" disabled={lane === 2} aria-label="Steer right" onClick={() => change(lane + 1)}><ArrowRight /></button>
         </div>
-        <p>{waiting ? 'The star is waiting for you!' : 'Use the arrows or touch a lane.'}</p>
+        <p>Use the arrows or touch a lane.</p>
       </div>
     </>
   )

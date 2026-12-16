@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Flag, Lightbulb, RotateCw } from 'lucide-react'
+import { Flag, RotateCw } from 'lucide-react'
 import { audio } from '../../audio'
 import type { PlayProps } from '../../model'
 import { useDelay } from '../hooks'
@@ -9,15 +9,13 @@ import { TopCar } from './Vehicles'
 
 export function RoadBuilder({ level, mode, paused, finish }: PlayProps) {
   const [plan] = useState(() => roadPuzzle(level, mode))
-  const { size, route, solution } = plan
+  const { size, route } = plan
   const [tiles, setTiles] = useState(plan.tiles)
   const [turns, count] = useState(0)
-  const [hint, showHint] = useState(false)
   const [step, drive] = useState(0)
   const start = route[0], goal = route[route.length - 1]
   const path = routeTo(tiles, size, start, goal)
   const connected = path.length === route.length
-  const firstWrong = route.find(i => tiles[i] !== solution[i])
   const position = connected ? path[step] : start
   const facing = connected && step > 0 ? heading(path[step - 1], position, size) : heading(start, route[1], size)
   function turn(i: number) {
@@ -26,8 +24,7 @@ export function RoadBuilder({ level, mode, paused, finish }: PlayProps) {
     next[i] = rotateRoad(next[i])
     setTiles(next)
     count(turns + 1)
-    showHint(false)
-    audio.play(next[i] === solution[i] ? 'bolt' : 'step')
+    audio.play('step')
   }
   useDelay(!paused && connected, 160, () => {
     if (position === goal) {
@@ -41,8 +38,7 @@ export function RoadBuilder({ level, mode, paused, finish }: PlayProps) {
     <>
       <div className="status">
         <span><RotateCw />Turns: {turns}</span>
-        {mode ? <button className="plain mini" disabled={connected} onClick={() => showHint(true)}><Lightbulb />Hint</button> :
-          <span><Flag />{size} x {size}</span>}
+        <span><Flag />{size} x {size}</span>
       </div>
       <div className="board car-scene streets" data-game="">
         <StreetMap size={size} tiles={tiles}>
@@ -56,19 +52,16 @@ export function RoadBuilder({ level, mode, paused, finish }: PlayProps) {
         </StreetMap>
         <div className="board-grid" style={{ gridTemplateColumns: `repeat(${size}, 1fr)` }}>
           {tiles.map((tile, i) => {
-            const locked = !tile || i === start || i === goal || connected || (!mode && tile === solution[i])
-            const lit = !connected && i === firstWrong && (!mode || hint)
+            const locked = !tile || i === start || i === goal || connected
             return (
-              <button key={i} aria-label={`Turn tile ${i + 1}`} disabled={locked}
-                className={lit ? 'next-square' : ''} onClick={() => turn(i)}>
+              <button key={i} aria-label={`Turn tile ${i + 1}`} disabled={locked} onClick={() => turn(i)}>
                 {!locked && <RotateCw size={19} />}
               </button>
             )
           })}
         </div>
       </div>
-      <div className="tools"><p aria-live="polite">{connected ? 'Here comes the car!' :
-        hint ? 'Turn the marked tile until it fits.' : mode ? 'Connect every road piece.' : 'Tap the glowing piece to turn it.'}</p></div>
+      <div className="tools"><p aria-live="polite">{connected ? 'Here comes the car!' : 'Connect every road piece.'}</p></div>
     </>
   )
 }

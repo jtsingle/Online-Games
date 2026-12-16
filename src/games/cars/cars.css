@@ -15,14 +15,6 @@ html[data-theme="dark"] .car-scene { --cp-ink: var(--cp-accent-fg); --cp-paper: 
 .steer .key { width: clamp(88px, 25vw, 116px); min-height: 60px; }
 .steer .key svg { width: 36px; height: 36px; }
 .steer .key:disabled { opacity: .5; }
-.key.cue, button.hop.cue {
-  color: var(--cp-accent-fg);
-  background: var(--cp-accent);
-  outline: 3px solid var(--cp-warning);
-  outline-offset: 3px;
-  animation: pulse-hint 1s ease infinite alternate;
-}
-@keyframes pulse-hint { to { outline-offset: 0; } }
 .hills { aspect-ratio: 360 / 300; background: linear-gradient(var(--cp-glass), var(--cp-cloud) 65%); }
 button.hills:active:not(:disabled) { transform: none; }
 .wash-bay, .village { background: linear-gradient(var(--cp-glass), var(--cp-cloud) 72%); }
@@ -43,7 +35,6 @@ button.hills:active:not(:disabled) { transform: none; }
 .lot { background: var(--cp-border); }
 .lot .board-grid { position: absolute; inset: 0; }
 .lot button { touch-action: none; }
-.lot .next-square { box-shadow: inset 0 0 0 5px var(--cp-warning); }
 .parcel { font-size: 28px; }
 .houses { position: absolute; left: 0; top: 4%; width: 100%; display: flex; justify-content: space-around; }
 .houses button { flex: 1; max-width: 29%; }
@@ -67,7 +58,6 @@ button.hills:active:not(:disabled) { transform: none; }
 .slider-car svg { width: 100%; height: 100%; }
 .cars-grid .slide-to { width: calc(100% / 6); height: calc(100% / 6); display: grid; place-items: center; }
 .slide-to svg { background: var(--cp-paper); color: var(--cp-ink); border-radius: 50%; padding: 4px; width: 68%; height: 68%; }
-.slide-to.suggested svg { background: var(--cp-warning); outline: 2px solid var(--cp-paper); }
 .sliding-lot > svg.exit-sign { position: absolute; right: 0; top: 35%; height: 15%; width: 6%; color: var(--cp-cherry, var(--cp-accent)); }
 @media (orientation: portrait) and (max-height: 750px) {
   .school { --board: min(100%, var(--usable) - 284px); }
@@ -79,15 +69,11 @@ button.hills:active:not(:disabled) { transform: none; }
 }
 .circuit, .crossing { background: color-mix(in srgb, var(--cp-success) 32%, var(--cp-paper)); }
 .circuit:active:not(:disabled) { transform: none; }
-.race .hop:disabled { background: var(--cp-surface); color: var(--cp-text-muted); }
 .streets { background: color-mix(in srgb, var(--cp-tree) 42%, var(--cp-field)); }
 .streets .board-grid { position: absolute; inset: 0; grid-auto-rows: 1fr; }
 .streets button { display: grid; place-items: center; color: var(--cp-paper); }
-.streets .next-square { box-shadow: inset 0 0 0 5px var(--cp-warning); }
 .streets button svg { border-radius: 50%; background: var(--cp-ink); padding: 3px; }
 .road .streets button svg { align-self: start; justify-self: end; margin: 5%; }
-.streets button.next-square svg { background: var(--cp-warning); color: var(--cp-ink); }
-.tow .streets button svg { width: 44%; height: 44%; }
 .parade {
   display: grid;
   grid-template: 1fr 1fr / 1fr 1fr;
@@ -122,7 +108,6 @@ button.hills:active:not(:disabled) { transform: none; }
   color: var(--cp-paper);
 }
 .crossing .signal svg { width: 100%; height: 100%; }
-.crossing .signal[aria-current="true"] { outline: 4px solid var(--cp-warning); outline-offset: 2px; }
 .crossing .signal:disabled { background: var(--cp-road); }
 .crossing .signal.green { background: var(--cp-success); }
 .wrong-light { animation: shake .25s; }

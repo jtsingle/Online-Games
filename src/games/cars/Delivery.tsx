@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Eye, PackageCheck } from 'lucide-react'
+import { PackageCheck } from 'lucide-react'
 import { audio } from '../../audio'
 import type { PlayProps } from '../../model'
 import { deliveryOrder } from './jobs'
@@ -16,8 +16,9 @@ export function Delivery({ level, mode, paused, finish }: PlayProps) {
   const goal = 2 + Math.ceil(level / 2)
   const { homes, item } = deliveryOrder(level, turn)
   const driving = destination !== -1
+  const studying = mode === 1 && !hidden && !driving
   const center = (i: number) => (i + .5) * 360 / homes.length
-  useDelay(!paused && !!mode && !hidden && !driving, 3400, () => hide(true), turn)
+  useDelay(!paused && studying, 3400, () => hide(true), turn)
   useDelay(!paused && driving, 960, () => {
     if (turn + 1 === goal) {
       finish({ cleared: true, title: 'All delivered!', message: `You took ${goal} parcels to the right houses.` })
@@ -29,7 +30,7 @@ export function Delivery({ level, mode, paused, finish }: PlayProps) {
     }
   })
   function choose(i: number) {
-    if (paused || driving) return
+    if (paused || studying || driving) return
     if (homes[i] !== item) {
       miss(i)
       audio.play('bump')
@@ -44,7 +45,7 @@ export function Delivery({ level, mode, paused, finish }: PlayProps) {
     <>
       <div className="status">
         <span><PackageCheck />{turn + Number(driving)} / {goal}</span>
-        <span className="parcel">📦 {item}</span>
+        <span className="parcel" aria-live="polite">📦 {!studying && item}</span>
       </div>
       <div className="board car-scene village" data-game="">
         <svg viewBox="0 0 360 360" aria-hidden>
@@ -61,14 +62,14 @@ export function Delivery({ level, mode, paused, finish }: PlayProps) {
             <path d="M-66 23V-13H47Q69 -13 73 21L70 32H-61Z" stroke="var(--cp-ink)" strokeWidth="3" fill="var(--cp-link)" />
             <path d="M21 -10H48Q61 -9 64 8H21Z" fill="var(--cp-glass)" />
             <rect x="-76" y="-50" width="98" height="75" rx="9" fill="var(--cp-paper)" stroke="var(--cp-ink)" strokeWidth="3" />
-            <text x="-27" y="4" fontSize="44" textAnchor="middle">{item}</text>
+            <text x="-27" y="4" fontSize="44" textAnchor="middle">{studying ? '?' : item}</text>
             <Wheel x={-45} y={31} radius={16} /><Wheel x={48} y={31} radius={16} />
           </g>
         </svg>
         <div className="houses">
           {homes.map((symbol, i) => (
             <button key={symbol} aria-label={hidden ? `House ${i + 1}` : `Deliver to ${symbol}`}
-              disabled={driving} className={wrong === i ? 'wrong-house' : ''} onClick={() => choose(i)}>
+              disabled={studying || driving} className={wrong === i ? 'wrong-house' : ''} onClick={() => choose(i)}>
               <svg viewBox="0 0 96 114" aria-hidden>
                 <rect x="10" y="40" width="76" height="69" rx="7" stroke="var(--cp-ink)" strokeWidth="2" fill="var(--cp-paper)" />
                 <path d="M4 42L48 6L92 42Z" stroke="var(--cp-ink)" strokeWidth="3" strokeLinejoin="round" fill={colors[i]} />
@@ -80,8 +81,8 @@ export function Delivery({ level, mode, paused, finish }: PlayProps) {
         </div>
       </div>
       <div className="tools">
-        <p>{driving ? 'Special delivery!' : wrong >= 0 ? 'Try another house.' : 'Tap the house that matches the van.'}</p>
-        {mode === 1 && <button className="plain mini" disabled={!hidden} onClick={() => hide(false)}><Eye />Peek</button>}
+        <p>{studying ? 'Remember the houses.' : driving ? 'Special delivery!' :
+          wrong >= 0 ? 'Try another house.' : 'Tap the house that matches the van.'}</p>
       </div>
     </>
   )

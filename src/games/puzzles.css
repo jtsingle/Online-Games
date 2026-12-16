@@ -82,7 +82,6 @@
 .bubble.type-2 { --cp-bubble: var(--cp-success); }
 .bubble.type-3 { --cp-bubble: var(--cp-link); }
 .bubble.type-4 { --cp-bubble: var(--cp-text-muted); }
-.bubble.lit { outline: 3px solid var(--cp-text); outline-offset: 1px; }
 .bubble.burst { animation: burst .18s ease-in forwards; }
 .bubble.miss { animation: shake .3s; }
 @keyframes burst { 40% { scale: 1.09; } 100% { scale: .1; opacity: .1; } }

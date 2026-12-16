@@ -27,7 +27,7 @@ export function Numbers({ level, paused, finish }: PlayProps) {
     if (cells.includes(target)) {
       finish({ cleared: true, score, title: `You made ${target}!`, message: `You scored ${score} points.` })
     } else if (noMoves(cells)) {
-      finish({ cleared: false, score, title: 'Board full', message: `You reached ${Math.max(...cells)} and scored ${score}. Try keeping a big tile in a corner.` })
+      finish({ cleared: false, score, title: 'Board full', message: `You reached ${Math.max(...cells)} and scored ${score}.` })
     } else audio.play(points ? 'match' : 'step')
   }
   const swipe = useSteer(paused, move)

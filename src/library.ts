@@ -62,7 +62,7 @@ export const carFeature: Game = {
   id: 'drive', name: 'Star Drive', group: 'Cars', tag: '24 roads', Play: StarDrive,
   how: 'Steer to the stars with the arrows or tap a lane on the road.',
   modes: [
-    { name: 'Cruise', ...extended(12), help: 'The stars wait until you reach them. Follow the glowing arrow.' },
+    { name: 'Cruise', ...extended(12), help: 'The stars wait until you reach them.' },
     { name: 'Rally', ...extended(12), help: 'Pick up speed and steer in time. You can miss two stars.' },
   ],
   levelLabel: level => level <= 12 ? '' : ['Sand Dunes', 'Lakeside', 'Pine Forest'][Math.floor((level - 13) / 4)],
@@ -72,10 +72,7 @@ const originalGames: Game[] = [
   {
     id: 'pairs', name: 'Animal Pairs', group: 'Puzzles', tag: '18 boards', Play: Pairs,
     how: 'Tap two cards to turn them over. Find all the matching animals.',
-    modes: [
-      { name: 'Peek', ...extended(6, pairBoards.length), help: 'See the animals first. Peek again whenever you like.' },
-      { name: 'Memory', ...extended(6, pairBoards.length), help: 'No peeking. Try to finish in as few turns as possible.' },
-    ],
+    modes: [{ name: 'Memory', ...extended(6, pairBoards.length), help: 'Find all the pairs in as few turns as possible.' }],
     levelLabel: level => pairBoards[level - 1].theme || `${pairBoards[level - 1].count} pairs`,
   },
   carFeature,
@@ -98,15 +95,15 @@ const originalGames: Game[] = [
     id: 'maze', name: 'Maze Trail', group: 'Puzzles', tag: '30 mazes', Play: Maze,
     how: 'Help the fox reach the star. Swipe, follow the path with the arrows, or tap a nearby square.',
     modes: [
-      { name: 'Explorer', ...extended(18), help: 'Follow your footprints. Tap Hint for the next step.' },
-      { name: 'Scout', ...extended(18), help: 'No footprints or hints. Can you find your own way?' },
+      { name: 'Explorer', ...extended(18), help: 'Footprints mark where you have been.' },
+      { name: 'Scout', ...extended(18), help: 'Find your way without footprints.' },
     ],
   },
   {
     id: 'bubbles', name: 'Bubble Garden', group: 'Puzzles', tag: '30 levels', Play: Bubbles,
     how: 'Pop groups of two or more matching bubbles. They must touch side to side or up and down.',
     modes: [
-      { name: 'Relaxed', ...extended(18), help: 'As many turns as you like. Look for the biggest groups.' },
+      { name: 'Relaxed', ...extended(18), help: 'Take as many turns as you like.' },
       { name: 'Challenge', ...extended(18), help: 'Reach the target before you run out of moves.' },
     ],
   },
@@ -125,7 +122,7 @@ const originalGames: Game[] = [
   },
   {
     id: 'jigsaw', name: 'Picture Puzzles', group: 'Puzzles', tag: '24 pictures', Play: Jigsaw,
-    how: 'Drag a piece into its spot or tap a piece and then a space. Tap Preview to see the picture.',
+    how: 'Drag a piece into its spot or tap a piece and then a space.',
     modes: [2, 3, 4].map(n => ({
       name: `${n * n} pieces`, ...extended(12, pictures.length), help: 'A new picture at each level. Take as long as you like.',
     })),
@@ -145,10 +142,7 @@ const originalGames: Game[] = [
   {
     id: 'park', name: 'Color Parking', group: 'Cars', tag: '24 parking lots', Play: Parking,
     how: 'Draw from a car to the spot with the same picture. No crossing paths. Tap one square at a time if you prefer.',
-    modes: [
-      { name: 'Follow', ...extended(12, lotCount), help: 'Follow the dotted lines. The next spot lights up.' },
-      { name: 'Free path', ...extended(12, lotCount), help: 'Choose your own routes. Tap a starting space to redraw that path.' },
-    ],
+    modes: [{ name: 'Free path', ...extended(12, lotCount), help: 'Tap a starting space to redraw that path.' }],
   },
   {
     id: 'dots', name: 'Dots & Boxes', group: 'For two', tag: '1 or 2 players', Play: Dots,
@@ -164,7 +158,7 @@ const originalGames: Game[] = [
     id: 'truck', name: 'Monster Truck Hills', group: 'Cars', tag: '24 tracks', Play: Truck,
     how: 'Tap to jump over the dirt hills and grab the flags.',
     modes: [
-      { name: 'Gentle', ...extended(12), help: 'The truck waits at every ramp. Tap when the arrow lights up.' },
+      { name: 'Gentle', ...extended(12), help: 'The truck waits at every ramp.' },
       { name: 'Turbo', ...extended(12), help: 'Time your own jumps. Three missed flags end the run.' },
     ],
   },
@@ -188,7 +182,7 @@ const originalGames: Game[] = [
     how: 'Look at the picture on the van. Tap the house with the same picture to deliver its parcel.',
     modes: [
       { name: 'Match', ...extended(10, 10 + neighborhoods.length), help: 'All the pictures stay visible. Take as long as you need.' },
-      { name: 'Memory', ...extended(10, 10 + neighborhoods.length), help: 'The pictures hide after a few seconds. Tap Peek to see them again.' },
+      { name: 'Memory', ...extended(10, 10 + neighborhoods.length), help: 'Remember the houses. Your parcel appears when the pictures disappear.' },
     ],
     levelLabel: level => neighborhoods[level - 11]?.[0] ?? '',
   },
@@ -209,7 +203,7 @@ const newCars: Game[] = [
     id: 'race', name: 'Pocket Racers', group: 'Cars', tag: '12 circuits', Play: PocketRacers,
     how: 'Your car has a star. Tap Boost when it reaches a lightning bolt to race ahead.',
     modes: [
-      { name: 'Rookie', levels: 12, help: 'Both cars wait at each bolt. Tap the glowing button when you are ready.' },
+      { name: 'Rookie', levels: 12, help: 'Both cars wait at each bolt.' },
       { name: 'Sprint', levels: 12, help: 'The cars keep moving. Time your boosts to beat the blue car.' },
     ],
   },
@@ -217,24 +211,21 @@ const newCars: Game[] = [
     id: 'road', name: 'Road Builder', group: 'Cars', tag: 'Turn the tiles', Play: RoadBuilder,
     how: 'Tap the road pieces to turn them. Join every piece from the car to the flag.',
     modes: [
-      { name: 'Guided', levels: roadPlans.length, help: 'Turn the glowing tile. Pieces lock when they fit.' },
-      { name: 'Builder', levels: roadPlans.length, help: 'Turn any loose piece. Try Hint to find one that needs a turn.' },
+      { name: 'Starter', levels: roadPlans.length, help: 'Start with fewer pieces turned.' },
+      { name: 'Builder', levels: roadPlans.length, help: 'Start with a more scrambled road.' },
     ],
   },
   {
     id: 'tow', name: 'Tow Truck Rescue', group: 'Cars', tag: '12 rescue maps', Play: TowTruck,
     how: 'Drive the yellow truck to the little car. Tow it back to the garage.',
-    modes: [
-      { name: 'Helper', levels: rescueMaps.length, help: 'Tap the arrow on the road or steer with the buttons.' },
-      { name: 'Navigator', levels: rescueMaps.length, help: 'Find a short route yourself. Hint shows the next turn.' },
-    ],
+    modes: [{ name: 'Navigator', levels: rescueMaps.length, help: 'Tap a nearby road square or steer with the buttons.' }],
   },
   {
     id: 'horns', name: 'Horn Parade', group: 'Cars', tag: 'Music & memory', Play: HornParade,
     how: 'Watch the headlights. When they stop, tap the cars in the same order.',
     modes: [
-      { name: 'Follow', levels: 12, help: 'The pictures stay in order to help you. Play with or without sound.' },
-      { name: 'Memory', levels: 12, help: 'Remember a longer tune. Replay it as often as you like.' },
+      { name: 'Short tune', levels: 12, help: 'Remember a short tune. You can play with or without sound.' },
+      { name: 'Long tune', levels: 12, help: 'Each pattern has two extra notes.' },
     ],
   },
   {
@@ -249,7 +240,7 @@ const newCars: Game[] = [
     id: 'bus', name: 'Counting Bus', group: 'Cars', tag: 'Count to 8', Play: CountingBus,
     how: 'Tap animals to put them on the bus. Tap again to take them off. Press Go when the number matches.',
     modes: [
-      { name: 'Count', levels: 12, help: 'Fill the marked seats. Visit three stops on each route.' },
+      { name: 'Count', levels: 12, help: 'Start with an empty bus. Visit three stops on each route.' },
       { name: 'Add', levels: 12, help: 'Some passengers are on the bus already. How many more do you need?' },
     ],
   },
@@ -258,10 +249,7 @@ const newCars: Game[] = [
 export const teamFeature: Game = {
   id: 'treasure', name: 'Treasure Team', group: 'For two', tag: 'Co-op · 12 maps', Play: TreasureTeam,
   how: 'Player 1 moves Fox. Player 2 moves Bear. Take turns tapping a nearby square. Find both keys to open the gates, then collect both stars.',
-  modes: [
-    { name: 'Follow', levels: islands.length, help: 'Follow the arrow. A friend who reaches a key or star waits for the other.' },
-    { name: 'Explore', levels: islands.length, help: 'Choose your own paths. Ask for a hint when you need one.' },
-  ],
+  modes: [{ name: 'Explore', levels: islands.length, help: 'A friend who reaches a key or star waits for the other.' }],
 }
 
 const newDuos: Game[] = [
@@ -295,8 +283,8 @@ const newDuos: Game[] = [
     id: 'picnic', name: 'Picnic Pairs', group: 'For two', tag: 'Match snacks', Play: PicnicPairs,
     how: 'Flip two cards. A match earns one point and another turn. Miss and pass the phone. Most pairs wins!',
     modes: [
-      { name: 'Little', levels: 1, help: 'Look together before hiding the cards. Find 3 pairs.' },
-      { name: 'Lunch', levels: 1, help: 'Find 6 pairs without a peek.' },
+      { name: 'Little', levels: 1, help: 'Find 3 pairs.' },
+      { name: 'Lunch', levels: 1, help: 'Find 6 pairs.' },
       { name: 'Feast', levels: 1, help: 'Remember 10 pairs on the biggest picnic blanket.' },
     ],
   },
@@ -313,16 +301,13 @@ const newDuos: Game[] = [
 const parking: Game[] = [
   {
     id: 'school', name: 'Parking School', group: 'Cars', tag: '12 lessons', Play: ParkingSchool,
-    how: 'Park the yellow car inside the green bay. Point its nose along the arrow. Turn around the back wheels and leave space for the nose.',
-    modes: [
-      { name: 'Guided', levels: lessons.length, help: 'Follow the glowing buttons to practice turning and reversing.' },
-      { name: 'Driver', levels: lessons.length, help: 'Choose your own route. Tap Hint for the next move.' },
-    ],
+    how: 'Park the yellow car in the green bay facing the direction of its arrow.',
+    modes: [{ name: 'Driver', levels: lessons.length, help: 'Turn, drive forward or reverse. Undo takes back one move.' }],
   },
   {
     id: 'escape', name: 'Lot Escape', group: 'Cars', tag: '12 sliding puzzles', Play: LotEscape,
     how: 'Slide the red car to the exit on the right. Each vehicle moves only along its own lane.',
-    modes: [{ name: 'Puzzle', levels: exitLots.length, help: 'Drag a vehicle or tap it and choose an arrow. Hint shows one slide.' }],
+    modes: [{ name: 'Puzzle', levels: exitLots.length, help: 'Drag a vehicle or tap it and choose an arrow.' }],
   },
 ]
 

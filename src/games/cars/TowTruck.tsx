@@ -1,23 +1,21 @@
 import { useState } from 'react'
-import { ArrowUp, CarFront, House, Lightbulb, Truck } from 'lucide-react'
+import { CarFront, House, Truck } from 'lucide-react'
 import { audio } from '../../audio'
 import type { PlayProps } from '../../model'
 import { Arrows } from '../controls'
 import { directions, neighbor, type Direction } from '../grid'
 import { useKey } from '../hooks'
 import { StreetMap } from './StreetMap'
-import { center, heading, routeTo, town } from './streets'
+import { center, heading, town } from './streets'
 import { TopCar } from './Vehicles'
 
-export function TowTruck({ level, mode, paused, finish }: PlayProps) {
+export function TowTruck({ level, paused, finish }: PlayProps) {
   const [{ size, tiles, start, garage, jobs }] = useState(() => town(level))
   const [truck, drive] = useState({ cell: start, last: start, steps: 0, done: 0, towing: false })
-  const [hint, showHint] = useState(false)
   const { cell, last, steps, done, towing } = truck
   const car = jobs[done]
   const goal = towing ? garage : car
-  const next = done < jobs.length ? routeTo(tiles, size, cell, goal)[1] : -1
-  const facing = heading(steps ? last : cell, steps ? cell : next, size)
+  const facing = steps ? heading(last, cell, size) : 0
 
   function move(direction: Direction) {
     if (paused || done === jobs.length) return
@@ -26,7 +24,6 @@ export function TowTruck({ level, mode, paused, finish }: PlayProps) {
     const arrived = to === goal
     const delivered = arrived && towing
     drive({ cell: to, last: cell, steps: steps + 1, done: done + Number(delivered), towing: arrived ? !towing : towing })
-    showHint(false)
     if (delivered && done + 1 === jobs.length) {
       finish({ cleared: true, title: 'Rescue complete!', message: `All cars are home. You made ${steps + 1} moves.` })
     } else audio.play(delivered ? 'star' : arrived ? 'hitch' : 'step')
@@ -64,22 +61,16 @@ export function TowTruck({ level, mode, paused, finish }: PlayProps) {
         <div className="board-grid" style={{ gridTemplateColumns: `repeat(${size}, 1fr)` }}>
           {tiles.map((tile, i) => {
             const dir = heading(cell, i, size)
-            const lit = (!mode || hint) && i === next
             return (
               <button key={i} disabled={!tile || dir < 0} aria-label={`Drive to square ${i + 1}`}
-                className={lit ? 'next-square' : ''} onClick={() => move(directions[dir])}>
-                {lit && i !== goal && <ArrowUp strokeWidth={3} style={{ transform: `rotate(${dir * 90}deg)` }} />}
-              </button>
+                onClick={() => move(directions[dir])} />
             )
           })}
         </div>
       </div>
       <div className="tools">
         <Arrows move={move} />
-        <div className="tool-line">
-          <p aria-live="polite">{towing ? 'Hooked up! Head for the garage.' : 'Drive to the red car.'}</p>
-          {!!mode && <button className="plain mini" onClick={() => showHint(true)}><Lightbulb />Hint</button>}
-        </div>
+        <p aria-live="polite">{towing ? 'Hooked up! Head for the garage.' : 'Drive to the red car.'}</p>
       </div>
     </>
   )

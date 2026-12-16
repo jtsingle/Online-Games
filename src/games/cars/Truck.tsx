@@ -61,8 +61,8 @@ export function Truck({ level, mode, paused, finish }: PlayProps) {
         </svg>
       </button>
       <div className="tools" data-game="">
-        <button className={`primary hop ${waiting ? 'cue' : ''}`} disabled={!!jump} onClick={leap}><ArrowUp />Jump!</button>
-        <p>{waiting ? 'Ready to jump!' : 'Jump through the flags.'}</p>
+        <button className="primary hop" disabled={!!jump} onClick={leap}><ArrowUp />Jump!</button>
+        <p>Jump through the flags.</p>
       </div>
     </>
   )

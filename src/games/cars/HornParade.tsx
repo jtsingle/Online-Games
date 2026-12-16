@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, Eye, Hand, Music2, RotateCcw } from 'lucide-react'
+import { Check, Eye, Hand, Music2 } from 'lucide-react'
 import { audio } from '../../audio'
 import type { PlayProps } from '../../model'
 import { useDelay } from '../hooks'
@@ -69,12 +69,6 @@ export function HornParade({ level, mode, paused, finish }: PlayProps) {
     setMiss(i !== notes[cursor])
     if (i === notes[cursor]) advance(cursor + 1)
   }
-  function replay() {
-    light(-1)
-    advance(0)
-    setMiss(false)
-    setBeat(-1)
-  }
   return (
     <>
       <div className="status">
@@ -92,7 +86,7 @@ export function HornParade({ level, mode, paused, finish }: PlayProps) {
       <div className="tools car-scene">
         <div className="tune" aria-label="Horn pattern">
           {notes.map((note, i) => {
-            const visible = !mode || i < cursor || (playing && i === beat / 2)
+            const visible = i < cursor || (playing && i === beat / 2)
             return (
               <span key={i} style={{ background: visible ? paints[note] : 'var(--cp-surface)' }}
                 aria-current={playing ? beat === i * 2 : cursor === i} aria-label={visible ? badges[note] : 'Hidden note'}>
@@ -103,10 +97,7 @@ export function HornParade({ level, mode, paused, finish }: PlayProps) {
             )
           })}
         </div>
-        <div className="tool-line">
-          <p aria-live="polite">{playing ? 'Watch the lights.' : miss ? 'Try that note again.' : 'Tap in the same order.'}</p>
-          <button className="plain mini" onClick={replay} disabled={playing || complete}><RotateCcw />Replay</button>
-        </div>
+        <p aria-live="polite">{playing ? 'Watch the lights.' : miss ? 'Try that note again.' : 'Tap in the same order.'}</p>
       </div>
     </>
   )

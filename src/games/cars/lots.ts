@@ -37,7 +37,7 @@ export function emptyLot(lot: Lot) {
   return { travel: lot.paths.map(route => [route[0]]), active: 0, complete: false }
 }
 
-export function parkAt(lot: Lot, state: ReturnType<typeof emptyLot>, target: number, guided: boolean) {
+export function parkAt(lot: Lot, state: ReturnType<typeof emptyLot>, target: number) {
   const { size, paths, trees } = lot
   const { active, travel } = state
   if (target < 0 || target >= size ** 2 || state.complete || trees.includes(target)) return state
@@ -60,7 +60,6 @@ export function parkAt(lot: Lot, state: ReturnType<typeof emptyLot>, target: num
     copy[active] = route.slice(0, -1)
     return { ...state, travel: copy }
   }
-  if (guided && paths[active][route.length] !== target) return state
   if (travel.some(path => path.includes(target))) return state
   if (paths.some((path, i) => i !== active && path.at(-1) === target)) return state
   copy[active] = [...route, target]

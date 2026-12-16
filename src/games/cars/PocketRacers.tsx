@@ -46,7 +46,7 @@ export function PocketRacers({ mode, level, paused, finish }: PlayProps) {
     } else if (ready) {
       update(boost(track, race))
       audio.play('boost')
-    }
+    } else audio.play('bump')
   }
   useKey(!paused, event => {
     if (event.code === 'Space' && !event.repeat) { event.preventDefault(); accelerate() }
@@ -58,11 +58,10 @@ export function PocketRacers({ mode, level, paused, finish }: PlayProps) {
       const won = next.car >= next.rival
       finish({
         cleared: won, title: won ? 'First place!' : 'Close race!',
-        message: `${next.boosts} of ${track.gates.length} boosts. ${won ? 'Your star car won!' : 'Try the glowing bolts again.'}`,
+        message: `${next.boosts} of ${track.gates.length} boosts. ${won ? 'Your star car won!' : 'The blue car won.'}`,
         score: next.boosts * 10 + (won ? 30 : 0),
       })
-    } else if (!ready && canBoost(track, next)) audio.play('chime')
-    else if (Math.floor(next.car) > Math.floor(race.car)) audio.play('flag')
+    } else if (Math.floor(next.car) > Math.floor(race.car)) audio.play('flag')
   })
   return (
     <>
@@ -105,15 +104,14 @@ export function PocketRacers({ mode, level, paused, finish }: PlayProps) {
             <TopCar paint="var(--cp-danger)" />
           </g>
           <circle cx="180" cy="180" r="53" fill="var(--cp-paper)" stroke="var(--cp-tree)" strokeWidth="3" />
-          {ready ? <Zap x="151" y="151" width="58" height="58" color="var(--cp-ink)" fill="var(--cp-warning)" /> :
-            <Star x="153" y="153" width="54" height="54" color="var(--cp-danger)" fill="var(--cp-danger)" />}
+          <Star x="153" y="153" width="54" height="54" color="var(--cp-danger)" fill="var(--cp-danger)" />
         </svg>
       </button>
       <div className="tools" data-game="">
-        <button className={`primary hop ${ready ? 'cue' : ''}`} disabled={started && !ready} onClick={accelerate}>
+        <button className="primary hop" onClick={accelerate}>
           {started ? <><Zap />Boost</> : <><Play />Start race</>}
         </button>
-        <p aria-live="polite">{!started ? 'Drive the red star car.' : ready ? 'Tap the bolt!' : turbo ? 'Zoom!' : 'Watch for the next bolt.'}</p>
+        <p aria-live="polite">{turbo ? 'Zoom!' : 'Drive the red star car.'}</p>
       </div>
     </>
   )

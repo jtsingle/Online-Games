@@ -104,7 +104,6 @@
 .shore .pine { fill: var(--cp-success); color: var(--cp-success); opacity: .58; }
 .shore .gold-key, .shore .island-star { stroke: var(--cp-text); fill: var(--cp-warning); stroke-width: 1.6; }
 .shore .explorer { background: var(--cp-sun); border: 3px solid var(--cp-team); font-size: 9cqw; line-height: 1; }
-.shore .trail-tip { box-shadow: inset 0 0 0 4px var(--cp-team); }
 .shore i { background: var(--cp-team); width: 22%; aspect-ratio: 1; border-radius: 50%; }
 
 .dash-board {

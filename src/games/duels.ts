@@ -92,19 +92,6 @@ export function discOpening(level: number) {
   return { cells, limit: level <= 6 ? 1 : 2 }
 }
 
-export function discHint(cells: number[], remaining: number) {
-  const winning = (board: number[], player: number) =>
-    lanes.filter(col => !board[col] && fourLine(dropDisc(board, col, player)))
-  const win = winning(cells, 1)[0]
-  if (win !== undefined || remaining < 2) return win
-  // Two threats force a win because the opponent can cover only one.
-  return lanes.find(col => {
-    if (cells[col]) return false
-    const next = dropDisc(cells, col, 1)
-    return !winning(next, 2).length && winning(next, 1).length >= 2
-  })
-}
-
 export function newBoxes(n: number) {
   // Horizontal edges are numbered first, followed by the vertical edges.
   const boxes = range(n ** 2).map(cell => {

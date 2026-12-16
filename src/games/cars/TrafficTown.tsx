@@ -71,26 +71,26 @@ export function TrafficTown({ level, mode, paused, finish }: PlayProps) {
               ))}
             </g>
           ))}
-          {!moving && queue.length > 0 && (
+          {!mode && !moving && queue.length > 0 && (
             <g>
               <circle cx="180" cy="180" r="35" fill="var(--cp-warning)" stroke="var(--cp-paper)" strokeWidth="4" />
-              {mode ? <text x="180" y="194" fill="var(--cp-ink)" textAnchor="middle" fontWeight="800" fontSize="42">{longest}</text>
-                : <Emblem shape={queue[0]} x={180} y={180} size={46} />}
+              <Emblem shape={queue[0]} x={180} y={180} size={46} />
             </g>
           )}
         </svg>
         {lights.map((name, i) => (
           <button key={name} className={`signal ${crossing === i ? 'green' : ''} ${wrong === i ? 'wrong-light' : ''}`}
             style={{ left: `${positions[i][0]}%`, top: `${positions[i][1]}%` }}
-            aria-current={!moving && !!counts[i] && (!mode || wrong >= 0) && allowed(i)}
-            aria-label={`Open ${name} light`} disabled={!counts[i] || moving} onClick={() => signal(i)}>
+            aria-label={`Open ${name} light`} aria-description={`${counts[i]} cars`}
+            disabled={!counts[i] || moving} onClick={() => signal(i)}>
             {crossing === i ? <Check /> : <svg viewBox="0 0 48 48" aria-hidden><Emblem x={24} y={24} size={34} shape={i} /></svg>}
           </button>
         ))}
       </div>
       <div className="tools">
-        <p aria-live="polite">{moving ? 'Here it comes!' : mode ? `Pick a line of ${longest}.` :
-          wrong >= 0 ? 'Try the matching picture.' : 'Tap the light that matches the sign.'}</p>
+        <p aria-live="polite">{moving ? 'Here it comes!' : wrong >= 0 ? 'Not quite.' :
+          mode ? 'Pick the longest line.' : 'Tap the light that matches the sign.'}</p>
+        {!mode && !moving && queue.length > 0 && <span className="sr-only">Sign: {lights[queue[0]]}</span>}
       </div>
     </>
   )

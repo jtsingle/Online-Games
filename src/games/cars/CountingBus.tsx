@@ -77,10 +77,10 @@ export function CountingBus({ level, mode, paused, finish }: PlayProps) {
     <>
       <div className="status">
         <span><BusFront />Stop {stop + 1} / 3</span>
-        <span aria-live="polite"><UsersRound />{mode ? `${onboard} + ${chosen.length} = ${riders.length}` : `${riders.length} / ${target}`}</span>
+        <span><UsersRound />Goal: {target}</span>
       </div>
       <div className="board car-scene bus-stop">
-        <svg viewBox="0 0 380 254" aria-label={`Bus for ${target} passengers`}>
+        <svg viewBox="0 0 380 254" aria-label={`Bus for ${target} passengers. Passengers at the start: ${onboard}.`}>
           <circle cx="340" cy="38" r="25" fill="var(--cp-warning)" />
           <path d="M0 164Q154 5 380 159V220H0Z" fill="var(--cp-success)" opacity=".45" />
           <path d="M0 230H380" stroke="var(--cp-road)" strokeWidth="48" />
@@ -95,10 +95,9 @@ export function CountingBus({ level, mode, paused, finish }: PlayProps) {
             <rect x="340" y="138" width="21" height="18" rx="7" fill="var(--cp-paper)" stroke="var(--cp-ink)" strokeWidth="3" />
             {range(8).map(i => (
               <g key={i} transform={`translate(${61 + i % 4 * 59} ${70 + Math.floor(i / 4) * 59})`}>
-                <rect x="-27" y="-30" width="54" height="54" rx="9" fill={i < target || mode ? 'var(--cp-glass)' : 'var(--cp-road)'}
+                <rect x="-27" y="-30" width="54" height="54" rx="9" fill="var(--cp-glass)"
                   stroke="var(--cp-ink)" strokeWidth="2.5" />
-                {i < riders.length ? <Passenger kind={kind(riders[i])} /> :
-                  i < target && !mode && <circle cy="-2" r="17" fill="none" stroke="var(--cp-ink)" strokeDasharray="4 4" strokeWidth="2" />}
+                {i < riders.length && <Passenger kind={kind(riders[i])} />}
               </g>
             ))}
             <Wheel x={75} y={197} radius={27} /><Wheel x={294} y={197} radius={27} />
@@ -117,7 +116,7 @@ export function CountingBus({ level, mode, paused, finish }: PlayProps) {
         </div>
       </div>
       <div className="tools" data-game="">
-        <button className={`primary hop ${ready ? 'cue' : ''}`} onClick={go} disabled={rolling}>Go <ArrowRight /></button>
+        <button className="primary hop" onClick={go} disabled={rolling}>Go <ArrowRight /></button>
         <p aria-live="polite">{rolling ? 'All aboard!' : check ?
           riders.length > target ? 'Too many. Tap a passenger to get off.' : 'A few more can ride.' :
           `Tap animals to make ${target}.`}</p>

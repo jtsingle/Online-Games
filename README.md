@@ -35,8 +35,8 @@ Share one phone or tablet. The three board games above also appear here. The fir
 | [Ready Set Wheels](https://jtsingle.github.io/Online-Games/#wheels) | Sit side by side. Each player taps a lane to get ready, then taps again on green. Ties replay the round. On a keyboard use A and L. |
 | [Pocket Paddles](https://jtsingle.github.io/Online-Games/#paddles) | Place the phone between you. Drag on your own half to return the ball. Player 1 takes the bottom (A/D), Player 2 the top (left/right arrows). Press Serve or Space to begin each point. |
 | [Sun & Moon](https://jtsingle.github.io/Online-Games/#three) | Line up three symbols on a 3×3 or 4×4 board, or four on a 5×5 board. |
-| [Treasure Team](https://jtsingle.github.io/Online-Games/#treasure) | Help Fox and Bear find both keys and both stars across 12 maps. Follow shows the next step. Explore lets you ask for a hint. |
-| [Picnic Pairs](https://jtsingle.github.io/Online-Games/#picnic) | Match snacks to earn a point and another turn. Switch after a miss. Little lets you study the cards together. |
+| [Treasure Team](https://jtsingle.github.io/Online-Games/#treasure) | Take turns moving Fox and Bear across 12 maps. Get both keys to open the gates, then collect both stars. |
+| [Picnic Pairs](https://jtsingle.github.io/Online-Games/#picnic) | Flip two cards. Match snacks to earn a point and another turn. Switch after a miss. |
 | [Pebble Garden](https://jtsingle.github.io/Online-Games/#pebbles) | Pick a cup on your row. Stones move along the arrows, skipping the other basket. Finish in your basket to go again. Capture mode also rewards landing in an empty cup across from stones. |
 | [Dots & Boxes](https://jtsingle.github.io/Online-Games/#dots) | Tap a line. Closing a box earns another turn. Play a friend or the computer. |
 | [Four in a Row](https://jtsingle.github.io/Online-Games/#four) | Take turns on one phone or play against either computer difficulty. |
@@ -58,7 +58,7 @@ The first 18 games each have 12 more stages, for 216 additions without counting 
 
 ## [Car games](https://jtsingle.github.io/Online-Games/#cars)
 
-All 14 car games have a mode that lets kids take their time. For ages 5–8, try **Guided** in Parking School or **Rookie** in Pocket Racers first.
+All 14 car games have a mode that lets kids take their time. Parking School lets players try their own routes, undo moves and restart any lesson.
 
 | Game | How to start |
 | --- | --- |
@@ -66,25 +66,25 @@ All 14 car games have a mode that lets kids take their time. For ages 5–8, try
 | [Lot Escape](https://jtsingle.github.io/Online-Games/#escape) | Drag cars along their lanes, or tap a vehicle and an arrow. Clear a path for the red car in 12 puzzles. |
 | [Pocket Racers](https://jtsingle.github.io/Online-Games/#race) | Race the red star car. Tap Boost at the lightning bolts. In Rookie, both cars wait for you. |
 | [Road Builder](https://jtsingle.github.io/Online-Games/#road) | Turn the road pieces and watch your car drive the finished route. |
-| [Tow Truck Rescue](https://jtsingle.github.io/Online-Games/#tow) | Use the arrows to find each car and tow it home. Helper points out the next square. |
+| [Tow Truck Rescue](https://jtsingle.github.io/Online-Games/#tow) | Use the arrows or tap a neighboring road square to find each car and tow it home. |
 | [Horn Parade](https://jtsingle.github.io/Online-Games/#horns) | Repeat the lights and horn notes. Music pauses for this game; the lights work even when muted. |
 | [Traffic Town](https://jtsingle.github.io/Online-Games/#traffic) | Match the light to the sign, or let the longest line go first in Busy town. |
 | [Counting Bus](https://jtsingle.github.io/Online-Games/#bus) | Tap animals to fill the bus, then tap Go. Try Add with passengers already aboard. |
-| [Star Drive](https://jtsingle.github.io/Online-Games/#drive) | Tap a lane or follow the arrows. Cruise mode waits for the driver. |
+| [Star Drive](https://jtsingle.github.io/Online-Games/#drive) | Tap a lane or steer with the arrows. Cruise mode waits for the driver. |
 | [Car Wash](https://jtsingle.github.io/Online-Games/#wash) | Rub the spots or tap them. Spray, soap, scrub and dry 20 cars. |
 | [Build a Car](https://jtsingle.github.io/Online-Games/#garage) | Fit the wheels, windows and headlight, pick colors and a sticker, then take a test drive. |
 | [Color Parking](https://jtsingle.github.io/Online-Games/#park) | Trace paths to the matching spaces in 24 parking lots. |
 | [Monster Truck Hills](https://jtsingle.github.io/Online-Games/#truck) | Jump through the flags. Gentle mode waits at each ramp. |
-| [Delivery Van](https://jtsingle.github.io/Online-Games/#delivery) | Match a parcel to a house using pictures. Try Memory for a challenge. |
+| [Delivery Van](https://jtsingle.github.io/Online-Games/#delivery) | Match a parcel to a house. In Memory, the parcel appears only after the house pictures disappear. |
 
 ## Pick a game
 
 | Game | How to start |
 | --- | --- |
-| [Animal Pairs](https://jtsingle.github.io/Online-Games/#pairs) | Peek at the cards or rely on memory. Find 3 to 12 pairs on 18 boards. |
+| [Animal Pairs](https://jtsingle.github.io/Online-Games/#pairs) | Start with the cards face down. Find 3 to 12 pairs on 18 boards. |
 | [Orchard Snake](https://jtsingle.github.io/Online-Games/#snake) | Swipe or use the arrows. Play 36 orchards in Gentle or Classic, or try Endless. |
 | [Brick Bounce](https://jtsingle.github.io/Online-Games/#bricks) | Launch, then slide the paddle. Stars widen it and hearts add lives. Clear 36 layouts. |
-| [Maze Trail](https://jtsingle.github.io/Online-Games/#maze) | Guide the fox to a star. Explorer offers footprints and hints. |
+| [Maze Trail](https://jtsingle.github.io/Online-Games/#maze) | Guide the fox to a star. Explorer marks your footprints; Scout leaves no trail. |
 | [Bubble Garden](https://jtsingle.github.io/Online-Games/#bubbles) | Pop touching shapes with unlimited or limited moves. |
 | [Picture Puzzles](https://jtsingle.github.io/Online-Games/#jigsaw) | Drag each piece or tap it and its space. Choose from 24 pictures and three sizes. |
 | [Cloud Hop](https://jtsingle.github.io/Online-Games/#runner) | Jump or double jump for stars. Gentle mode has unlimited rescues. |
@@ -93,6 +93,8 @@ All 14 car games have a mode that lets kids take their time. For ages 5–8, try
 | [Word Hunt](https://jtsingle.github.io/Online-Games/#words) | Drag across a word or tap its ends. Choose from 24 themes and three difficulties. |
 
 Select a game card to choose its mode. Tap the level row to pick a level. During play, the pause menu lets you restart, change options or return home. The speaker mutes everything; the gear controls music, effects and reduced motion separately. Sound starts after interaction, not on page load.
+
+Games show the goal and let you choose your own moves. Parking School, Color Parking, Tow Truck Rescue, Treasure Team and Animal Pairs combine previously separate progress records, keeping completed levels from both modes.
 
 Favorites, settings, completed levels, next level and applicable best scores use browser storage. A reload starts a fresh round; it does not restore a half-played board. Progress is shared on that browser and site only. Changing devices, browsers or hosting domains does not transfer it. Clearing site data removes it.
 

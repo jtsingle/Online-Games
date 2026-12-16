@@ -1,5 +1,5 @@
 import { useState, type PointerEvent } from 'react'
-import { Footprints, Lightbulb, Star } from 'lucide-react'
+import { Footprints, Star } from 'lucide-react'
 import { audio } from '../audio'
 import type { PlayProps } from '../model'
 import { cellAt, directions, neighbor, type Direction } from './grid'
@@ -8,15 +8,13 @@ import { Arrows } from './controls'
 import { makeMaze } from './puzzles'
 
 export function Maze({ level, mode, paused, finish }: PlayProps) {
-  const [{ size, paths, hints, goal, start }] = useState(() => makeMaze(level, mode))
+  const [{ size, paths, goal, start }] = useState(() => makeMaze(level, mode))
   const [trail, setTrail] = useState([start])
   const [steps, setSteps] = useState(0)
-  const [hint, showHint] = useState(false)
   const position = trail[trail.length - 1]
   function go(to: number) {
     if (paused || position === to) return
     if (!paths[position].has(to)) { audio.play('bump'); return }
-    showHint(false)
     setTrail(trail[trail.length - 2] === to ? trail.slice(0, -1) : [...trail, to])
     setSteps(steps + 1)
     if (to === goal) finish({ cleared: true, title: 'Star found!', message: `The fox reached the star in ${steps + 1} steps.` })
@@ -53,7 +51,6 @@ export function Maze({ level, mode, paused, finish }: PlayProps) {
             )))}
           </g>
           {!mode && trail.map(cell => <circle key={cell} cx={x(cell)} cy={y(cell)} r=".11" fill="var(--cp-accent)" opacity=".5" />)}
-          {hint && <circle cx={x(hints[position])} cy={y(hints[position])} r=".27" fill="var(--cp-warning)" />}
           <Star x={x(goal) - .36} y={y(goal) - .36} width=".72" height=".72" color="var(--cp-warning)" fill="var(--cp-warning)" />
           <text x={x(position)} y={y(position) + .24} textAnchor="middle" fontSize=".72">🦊</text>
         </svg>
@@ -61,9 +58,7 @@ export function Maze({ level, mode, paused, finish }: PlayProps) {
       </div>
       <div className="tools">
         <Arrows move={move} />
-        <div className="tool-line"><p>Swipe or tap a nearby spot.</p>
-          {!mode && <button className="plain mini" aria-pressed={hint} onClick={() => showHint(!hint)}><Lightbulb />Hint</button>}
-        </div>
+        <p>Swipe or tap a nearby spot.</p>
       </div>
     </>
   )

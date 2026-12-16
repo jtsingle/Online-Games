@@ -4,7 +4,7 @@ import { directions, neighbor, range, seeded } from '../src/games/grid.ts'
 import { advanceSnake, grove, newSnake } from '../src/games/orchard.ts'
 import { newBricks, serve, tickBricks } from '../src/games/brickEngine.ts'
 import { newRun, jump, tickRun, bunnyX } from '../src/games/clouds.ts'
-import { boxChains, chainBoard, chooseColumn, chooseEdge, discHint, discOpening, discPuzzles, drawEdge, dropDisc, fourLine, newBoxes } from '../src/games/duels.ts'
+import { boxChains, chainBoard, chooseColumn, chooseEdge, discOpening, discPuzzles, drawEdge, dropDisc, fourLine, newBoxes } from '../src/games/duels.ts'
 import { bestCluster, cluster, garden, makeMaze, mergeBoards, noMoves, pairBoards, refill, slide } from '../src/games/puzzles.ts'
 import { countSolutions, sudokuGrid } from '../src/games/sudokuGrid.ts'
 import { wordBoard } from '../src/games/wordSearch.ts'
@@ -194,7 +194,7 @@ test('sowing awards another turn, skips the opposite basket, and sweeps both row
   assert.deepEqual(capture.next.cups, [0, 0, 0, 0, 0, 13, 0, 0, 0, 0, 0, 17])
 })
 
-test('all islands require both keys and can be completed by following the hints', () => {
+test('both explorers can reach the keys and unlock the route to both stars', () => {
   for (const shores of islands) {
     for (const shore of shores) {
       const reachable = new Set([shore.indexOf('S')])
@@ -262,16 +262,24 @@ test('each tow job has a walkable route from the last stop and back to the garag
   }
 })
 
-test('each parking lot can be completed in both guided and free drawing modes', () => {
-  for (let level = 1; level <= lotCount; level++) for (const guided of [true, false]) {
+test('each parking lot can be completed with nonintersecting paths', () => {
+  for (let level = 1; level <= lotCount; level++) {
     const lot = parkingLot(level)
     const occupied = [...lot.paths.flat(), ...lot.trees]
     assert.equal(new Set(occupied).size, occupied.length)
     let state = emptyLot(lot)
-    for (const route of lot.paths) for (const cell of route.slice(1)) state = parkAt(lot, state, cell, guided)
+    for (const route of lot.paths) for (const cell of route.slice(1)) state = parkAt(lot, state, cell)
     assert.equal(state.complete, true, `Lot ${level}`)
     assert.deepEqual(state.travel, lot.paths)
   }
+})
+
+test('a car can take a legal detour rather than the original predefined route', () => {
+  const lot = parkingLot(1)
+  let state = emptyLot(lot)
+  for (const cell of [13, 9, 8, 4, 0, 11, 7, 3]) state = parkAt(lot, state, cell)
+  assert.equal(state.complete, true)
+  assert.deepEqual(state.travel[0], [12, 13, 9, 8, 4, 0])
 })
 
 test('gentle car games wait indefinitely, then accept a single correct tap', () => {
@@ -390,23 +398,22 @@ test('each Sudoku has a unique solution and each word has a straight path', () =
   }
 })
 
-test('maze hints reach the star without crossing walls or getting stuck', () => {
+test('the star is reachable from every square through two-way maze paths', () => {
   for (const mode of [0, 1]) for (let level = 1; level <= 30; level++) {
     const maze = makeMaze(level, mode)
     assert.notEqual(maze.start, maze.goal)
-    for (const start of range(maze.paths.length)) {
-      let cell = start
-      for (let n = 0; cell !== maze.goal && n < maze.paths.length; n++) {
-        const next = maze.hints[cell]
-        assert.ok(maze.paths[cell].has(next) && maze.paths[next].has(cell))
-        cell = next
+    const reachable = new Set([maze.goal])
+    for (const cell of reachable) {
+      for (const next of maze.paths[cell]) {
+        assert.ok(maze.paths[next].has(cell))
+        reachable.add(next)
       }
-      assert.equal(cell, maze.goal)
     }
+    assert.equal(reachable.size, maze.paths.length)
   }
 })
 
-test('themed decks have distinct pairs, and the largest-group hint can clear the bonus gardens', () => {
+test('themed decks have distinct pairs, and popping the largest groups can clear the bonus gardens', () => {
   for (const { count, faces } of pairBoards) {
     assert.ok(new Set(faces).size >= count)
   }
@@ -476,20 +483,20 @@ test('every box chain has a scoring move until the entire board is filled', () =
   }
 })
 
-test('disc puzzle hints win within the move budget against every legal reply', () => {
+test('disc puzzles have a forced win within the move budget against every legal reply', () => {
+  const legal = board => range(7).filter(i => !board[i])
   for (let level = 1; level <= discPuzzles.length; level++) {
     const { cells, limit } = discOpening(level)
     assert.ok(!fourLine(cells))
-    const first = dropDisc(cells, discHint(cells, limit), 1)
-    if (limit === 1) {
-      assert.ok(fourLine(first))
-      continue
-    }
-    for (const col of range(7).filter(i => !first[i])) {
-      const reply = dropDisc(first, col, 2)
-      assert.ok(!fourLine(reply))
-      assert.ok(fourLine(dropDisc(reply, discHint(reply, 1), 1)), `Puzzle ${level}, column ${col + 1}`)
-    }
+    const solvable = legal(cells).some(start => {
+      const first = dropDisc(cells, start, 1)
+      if (fourLine(first)) return true
+      return limit === 2 && legal(first).every(col => {
+        const reply = dropDisc(first, col, 2)
+        return !fourLine(reply) && legal(reply).some(end => fourLine(dropDisc(reply, end, 1)))
+      })
+    })
+    assert.ok(solvable, `Puzzle ${level}`)
   }
 })
 

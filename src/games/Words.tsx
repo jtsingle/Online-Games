@@ -1,22 +1,20 @@
 import { useRef, useState, type PointerEvent } from 'react'
-import { Check, Lightbulb, Search } from 'lucide-react'
+import { Check, Search } from 'lucide-react'
 import { audio } from '../audio'
 import type { PlayProps } from '../model'
 import { cellAt } from './grid'
 import { line, wordBoard } from './wordSearch'
 
 export function Words({ mode, level, paused, finish }: PlayProps) {
-  const [{ words, letters, size, paths, theme }] = useState(() => wordBoard(mode, level))
+  const [{ words, letters, size, theme }] = useState(() => wordBoard(mode, level))
   const [found, setFound] = useState<Record<string, number[]>>({})
   const [start, setStart] = useState(-1)
   const [drag, trace] = useState<number[]>([])
-  const [hint, mark] = useState(-1)
   const [text, say] = useState('Trace a word or tap its ends.')
   const origin = useRef(-1)
   const count = Object.keys(found).length
   function check(from: number, to: number) {
     setStart(-1)
-    mark(-1)
     const path = line(from, to, size)
     const name = path.map(i => letters[i]).join('')
     const word = words.find(w => w === name || w === [...name].reverse().join(''))
@@ -74,7 +72,7 @@ export function Words({ mode, level, paused, finish }: PlayProps) {
           ))}
         </svg>
         {letters.map((letter, i) => (
-          <button key={i} aria-pressed={i === start} className={i === hint ? 'help-glow' : ''}
+          <button key={i} aria-pressed={i === start}
             style={{ fontSize: `${52 / size}cqw` }} onClick={event => { if (!event.detail) tap(i) }}>
             {letter}
           </button>
@@ -84,13 +82,7 @@ export function Words({ mode, level, paused, finish }: PlayProps) {
         <div className="word-list">
           {words.map(word => <span key={word} className={found[word] && 'done'}>{found[word] && <Check size={14} />}{word}</span>)}
         </div>
-        <div className="tool-line">
-          <p aria-live="polite">{text}</p>
-          <button className="plain mini" onClick={() => {
-            const word = words.find(w => !found[w])
-            if (word) { mark(paths[word][0]); setStart(-1); say(`Start ${word} here.`) }
-          }}><Lightbulb />Hint</button>
-        </div>
+        <p aria-live="polite">{text}</p>
       </div>
     </>
   )
