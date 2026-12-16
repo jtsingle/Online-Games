@@ -17,6 +17,9 @@ importers:
       chess.js:
         specifier: 1.4.0
         version: 1.4.0
+      js-chess-engine:
+        specifier: 2.4.6
+        version: 2.4.6
       lucide-react:
         specifier: ^1.88.0
         version: 1.88.0(@types/react@19.3.3)(react@19.3.1)
@@ -828,6 +831,10 @@ packages:
   jiti@1.21.7:
     resolution: {integrity: sha1-ndgQQ0JKPShFixk9ll8NGKIwC6k=, tarball: https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/jiti/-/jiti-1.21.7.tgz}
     hasBin: true
+
+  js-chess-engine@2.4.6:
+    resolution: {integrity: sha1-2Zrd51VasUlJ77kjAROGQUqFml0=, tarball: https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/js-chess-engine/-/js-chess-engine-2.4.6.tgz}
+    engines: {node: '>=24'}
 
   lightningcss-android-arm64@1.33.0:
     resolution: {integrity: sha1-mmhB+IrlD8g1ApA4krQa9BvCuQc=, tarball: https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/lightningcss-android-arm64/-/lightningcss-android-arm64-1.33.0.tgz}
@@ -1762,6 +1769,8 @@ snapshots:
   is-number@7.0.0: {}
 
   jiti@1.21.7: {}
+
+  js-chess-engine@2.4.6: {}
 
   lightningcss-android-arm64@1.33.0:
     optional: true

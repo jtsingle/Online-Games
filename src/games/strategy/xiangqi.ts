@@ -101,13 +101,18 @@ export function inCheck(board: string[], side: number) {
   return cells.some(i => owner(board[i]) === 3 - side && destinations(board, i).includes(king))
 }
 
-export function armyMoves(board: string[], side: number) {
+export function armyMoves(board: string[], side: number, tactical = false) {
   const moves: { from: number; to: number }[] = []
+  let hasQuiet = false
   for (const from of cells) {
     if (owner(board[from]) !== side) continue
     for (const to of destinations(board, from)) {
+      // A capture search needs one legal quiet move to distinguish a quiet position from stalemate.
+      if (tactical && hasQuiet && !board[to]) continue
       if (board[to].toLowerCase() === 'k') continue
-      if (!inCheck(moveArmy(board, from, to), side)) moves.push({ from, to })
+      if (inCheck(moveArmy(board, from, to), side)) continue
+      if (!board[to]) hasQuiet = true
+      moves.push({ from, to })
     }
   }
   return moves

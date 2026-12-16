@@ -23,14 +23,15 @@ const style = output.find(file => file.type === 'asset' && file.fileName.endsWit
 if (output.length !== 2 || !script || !style) throw new Error('Expected one JS bundle and one stylesheet')
 const input = await readFile('index.html', 'utf8')
 const license = await readFile(new URL('../node_modules/chess.js/LICENSE', import.meta.url), 'utf8')
+const engine = await readFile(new URL('../node_modules/js-chess-engine/LICENSE', import.meta.url), 'utf8')
 const html = input.replace(/^\s*<link rel="(?:icon|apple-touch-icon|manifest)".*$/gm, '')
-  .replace('</body>', `<!-- chess.js\n${license} -->\n</body>`)
+  .replace('</body>', `<!-- chess.js\n${license}\njs-chess-engine\n${engine} -->\n</body>`)
   .replace('</head>', () => `<style>${style.source}</style></head>`)
   .replace('<script type="module" src="/src/main.tsx"></script>', () => `<script>${script.code.replaceAll('</script', '<\\/script')}</script>`)
 if (html.includes('src="/src/') || html.includes('<link rel=')) throw new Error('Offline page still needs external files')
 const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(([, text]) =>
   `'sha256-${createHash('sha256').update(text.replaceAll('\r\n', '\n')).digest('base64')}'`)
 if (hashes.length !== 2) throw new Error('Expected theme and game scripts')
-const policy = `default-src 'none'; script-src ${hashes.join(' ')}; style-src 'unsafe-inline'; img-src data:; media-src data:; base-uri 'none'`
+const policy = `default-src 'none'; script-src ${hashes.join(' ')}; worker-src blob:; style-src 'unsafe-inline'; img-src data:; media-src data:; base-uri 'none'`
 await writeFile('bundle.html', html.replace('<head>', `<head><meta http-equiv="Content-Security-Policy" content="${policy}">`))
 console.log('Offline arcade: bundle.html')

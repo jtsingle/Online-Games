@@ -4,14 +4,15 @@ import { readFile, writeFile } from 'node:fs/promises'
 // Pages serves the meta policy; Cloudflare can also send response headers.
 const page = new URL('../dist/index.html', import.meta.url)
 const license = await readFile(new URL('../node_modules/chess.js/LICENSE', import.meta.url), 'utf8')
-const html = (await readFile(page, 'utf8')).replace('</body>', `<!-- chess.js\n${license} -->\n</body>`)
+const engine = await readFile(new URL('../node_modules/js-chess-engine/LICENSE', import.meta.url), 'utf8')
+const html = (await readFile(page, 'utf8')).replace('</body>', `<!-- chess.js\n${license}\njs-chess-engine\n${engine} -->\n</body>`)
 const theme = html.match(/<script>([\s\S]*?)<\/script>/)?.[1]
 if (!theme?.includes('clawpilotTheme')) throw new Error('Could not hash the theme script')
 const hash = createHash('sha256').update(theme.replaceAll('\r\n', '\n')).digest('base64')
 const policy = [
   "default-src 'self'", `script-src 'self' 'sha256-${hash}'`,
   "style-src 'self' 'unsafe-inline'", "img-src 'self' data:",
-  "object-src 'none'", "base-uri 'none'", "form-action 'none'",
+  "worker-src blob:", "object-src 'none'", "base-uri 'none'", "form-action 'none'",
 ].join('; ')
 const meta = `<meta http-equiv="Content-Security-Policy" content="${policy}">`
 await writeFile(page, html.replace('<head>', `<head>\n    ${meta}`))

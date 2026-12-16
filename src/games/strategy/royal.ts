@@ -1,5 +1,8 @@
 import { Chess, SQUARES } from 'chess.js'
-import { armyMoves, inCheck, moveArmy, owner, startingArmy } from './xiangqi.ts'
+import { ai } from 'js-chess-engine'
+import { armyMoves, inCheck, moveArmy, startingArmy } from './xiangqi.ts'
+import { chooseClose, type Candidate } from './choice.ts'
+import { armyChoice } from './armySearch.ts'
 
 export type Move = { from: number; to: number; promotion?: string; after?: string; san?: string }
 export type Ending = { winner: number; reason: string }
@@ -10,6 +13,7 @@ export type Position = {
   moves: Move[]
   check: boolean
   key: string
+  fen?: string
   ending?: Ending
 }
 
@@ -26,7 +30,8 @@ export function western(fen?: string): Position {
   if (!moves.length) ending = check ? { winner: 3 - side, reason: 'Checkmate' } : { winner: 0, reason: 'Stalemate' }
   else if (game.isInsufficientMaterial()) ending = { winner: 0, reason: 'Insufficient material' }
   else if (game.isDrawByFiftyMoves()) ending = { winner: 0, reason: 'Fifty-move rule' }
-  return { kind: 'chess', side, cells, moves, check, key: game.fen().split(' ').slice(0, 4).join(' '), ending }
+  const notation = game.fen()
+  return { kind: 'chess', side, cells, moves, check, key: notation.split(' ').slice(0, 4).join(' '), fen: notation, ending }
 }
 
 export function chinese(cells = startingArmy, side = 1): Position {
@@ -45,7 +50,9 @@ export function advance(position: Position, move: Move): Position {
   return western(move.after)
 }
 
-export function repeated(history: Position[], next: Position): Ending | undefined {
+export type PastPosition = Pick<Position, 'key' | 'side' | 'check'>
+
+export function repeated(history: PastPosition[], next: Position): Ending | undefined {
   const occurrences = history.filter(position => position.key === next.key)
   if (occurrences.length < 2) return
   if (next.kind === 'xiangqi') {
@@ -56,41 +63,84 @@ export function repeated(history: Position[], next: Position): Ending | undefine
   return { winner: 0, reason: 'Threefold repetition' }
 }
 
-const worth: Record<string, number> = { p: 100, n: 320, b: 330, r: 510, q: 950, k: 10000, h: 280, c: 310, a: 125, e: 125 }
-
-function strength(position: Position, move: Move) {
-  if (move.san?.endsWith('#')) return 100000
-  const { from, to, promotion, san } = move
-  const { cells, kind } = position
-  const piece = cells[from].toLowerCase()
-  const width = kind === 'chess' ? 8 : 9
-  const distance = (i: number) => Math.abs(i % width - (width - 1) / 2) +
-    Math.abs(Math.floor(i / width) - (cells.length / width - 1) / 2)
-  const progress = (Math.floor(from / width) - Math.floor(to / width)) * (owner(cells[from]) === 1 ? 1 : -1)
-  const captured = cells[to] ? worth[cells[to].toLowerCase()] : san?.includes('x') ? 100 : 0
-  const development = (distance(from) - distance(to)) * (piece === 'k' ? -3 : 3)
-  return captured + development + (piece === 'p' ? 4 * progress : 0) + (promotion ? worth[promotion] - 100 : 0)
-    + (san?.endsWith('+') ? 16 : 0) + (san?.startsWith('O-O') ? 35 : 0)
+const openings: Record<string, string[]> = {
+  e4: ['e5', 'c5', 'e6', 'c6'],
+  d4: ['d5', 'Nf6', 'e6'],
+  c4: ['e5', 'c5', 'Nf6'],
+  Nf3: ['d5', 'Nf6', 'c5'],
+  g3: ['d5', 'e5', 'Nf6'],
+  b3: ['e5', 'd5', 'Nf6'],
+  'e4 e5 Nf3': ['Nc6', 'Nf6', 'd6'],
+  'e4 e5 Bc4': ['Nf6', 'Bc5', 'Nc6'],
+  'e4 c5 Nf3': ['d6', 'Nc6', 'e6'],
+  'e4 e6 d4': ['d5'],
+  'e4 c6 d4': ['d5'],
+  'd4 d5 c4': ['e6', 'c6', 'dxc4'],
+  'd4 Nf6 c4': ['e6', 'g6', 'c5'],
+  'e4 e5 Nf3 Nc6 Bc4': ['Bc5', 'Nf6'],
+  'e4 e5 Nf3 Nc6 Bb5': ['a6', 'Nf6'],
+  'e4 c5 Nf3 d6 d4': ['cxd4'],
+  'e4 c5 Nf3 Nc6 d4': ['cxd4'],
 }
 
-export function royalChoice(position: Position, difficulty: number, random = Math.random) {
-  const options = position.moves
-  if (position.ending || !options.length) throw new Error('Cannot move after the game ends')
-  if (difficulty === 1) return options[Math.floor(random() * options.length)]
-  let best = -Infinity
-  let chosen = options[0]
-  for (const move of options) {
-    let score = strength(position, move)
-    if (difficulty === 3) {
-      const reply = advance(position, move)
-      if (reply.ending) score = reply.ending.winner ? 100000 : 0
-      else {
-        const counter = Math.max(...reply.moves.map(m => strength(reply, m)))
-        score -= counter
-        if (reply.check) score += 8
-      }
+function firstReplies(position: Position) {
+  if (position.side !== 2 || position.check) return []
+  if (position.kind === 'chess') {
+    if (!position.fen) return []
+    const turn = Number(position.fen.split(' ')[5])
+    if (turn > 3) return []
+    for (const [line, replies] of Object.entries(openings)) {
+      const moves = line.split(' ')
+      if (moves.length !== turn * 2 - 1) continue
+      const game = new Chess()
+      for (const move of moves) game.move(move)
+      if (game.fen() === position.fen) return position.moves.filter(m => m.san && replies.includes(m.san))
     }
-    if (score > best) { chosen = move; best = score }
+    return []
   }
-  return chosen
+  if (position.cells[67] !== 'C') return []
+  const changed = position.cells.flatMap((piece, at) => piece === startingArmy[at] ? [] : [at])
+  if (changed.length !== 2 || ![64, 70].some(i => changed.includes(i) && !position.cells[i])) return []
+  return position.moves.filter(m => (m.from === 1 && m.to === 20) || (m.from === 7 && m.to === 24) ||
+    ((m.from === 19 || m.from === 25) && m.to === 22))
+}
+
+function chessChoice(position: Position, level: number, random: () => number, past: PastPosition[]) {
+  if (!position.fen) throw new Error('Missing chess position')
+  const analysis = ai(position.fen, {
+    level, play: false, analysis: true, randomness: 0, ttSizeMB: 2,
+    depth: { base: level + 1, extended: 0, check: false, quiescence: [0, 0, 2, 3][level] },
+  }).analysis
+  if (!analysis) throw new Error('Missing engine analysis')
+  const ranked: Candidate<Move>[] = []
+  for (const option of analysis) {
+    // Only accept moves from the same legal list that drives the board.
+    const move = position.moves.find(m =>
+      option.move[SQUARES[m.from].toUpperCase()] === SQUARES[m.to].toUpperCase() &&
+      (!m.promotion || m.promotion === 'q'))
+    if (!move) continue
+    const next = advance(position, move)
+    const end = next.ending ?? repeated(past, next)
+    let score = option.score
+    if (end) score = end.winner ? 1000000 : 0
+    else if (next.moves.some(m => m.san?.endsWith('#'))) score = -1000000
+    else if (past.some(p => p.key === next.key)) score -= 45
+    ranked.push({ move, score })
+  }
+  return chooseClose(ranked, [0, 115, 30, 6][level], [0, 6, 3, 2][level], random)
+}
+
+export function royalChoice(position: Position, difficulty: number, random = Math.random, past: PastPosition[] = []) {
+  if (position.ending || !position.moves.length) throw new Error('Cannot move after the game ends')
+  const mate = position.moves.find(m => m.san?.endsWith('#'))
+  if (mate) return mate
+  const replies = firstReplies(position)
+  if (replies.length) return replies[Math.floor(random() * replies.length)]
+  if (position.kind === 'chess') return chessChoice(position, difficulty, random, past)
+  const candidates = position.moves.map(move => {
+    const next = advance(position, move)
+    next.ending ??= repeated(past, next)
+    return { move, next, seen: past.some(p => p.key === next.key) }
+  })
+  return armyChoice(candidates, difficulty, random)
 }

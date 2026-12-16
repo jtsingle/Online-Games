@@ -4,8 +4,9 @@ import { audio } from '../../audio'
 import type { Outcome, PlayProps } from '../../model'
 import { cellAt, range } from '../grid'
 import { useDelay } from '../hooks'
-import { fiveInARow, size, stoneChoice } from './gomoku'
-import { advance, chinese, repeated, royalChoice, western, type Ending, type Move, type Position } from './royal'
+import { fiveInARow, size } from './gomoku'
+import { advance, chinese, repeated, western, type Ending, type Move, type Position } from './royal'
+import { ComputerTurn } from './ComputerTurn'
 import { characters, owner } from './xiangqi'
 import { ChessPiece, RiverBoard, StoneBoard } from './Pieces'
 
@@ -77,10 +78,9 @@ function Royals({ mode, paused, finish, east }: PlayProps & { east: boolean }) {
     promote([])
     setHistory(history.slice(0, mode && !ai ? -2 : -1))
   }
-  useDelay(!paused && ai && !ending, 410, () => play(royalChoice(position, mode)), history.length)
   useDelay(!paused && !!ending, 570, () => { if (ending) finish(outcome(ending, mode)) })
 
-  const message = ending ? ending.reason : ai ? 'Computer is thinking…' :
+  const message = ending ? ending.reason :
     selected >= 0 ? `${label(cells[selected])} · ${playable.length ? 'Tap a marked space' : 'No legal moves'}` :
       check ? 'Check! Protect your king.' : 'Tap a piece to see its moves.'
 
@@ -129,7 +129,11 @@ function Royals({ mode, paused, finish, east }: PlayProps & { east: boolean }) {
         )}
       </div>
       <div className="tools">
-        <p role="status"><strong>{message}</strong></p>
+        {ai && !ending ? (
+          <ComputerTurn paused={paused} play={index => play(moves[index])}
+            request={{ game: 'royal', mode, position,
+              past: history.map(({ position: { key, check, side } }) => ({ key, check, side })) }} />
+        ) : <p role="status"><strong>{message}</strong></p>}
         <div className="tool-line">
           <button className="secondary mini" disabled={!!ending || history.length === 1} onClick={undo}><Undo2 />Undo</button>
           <button className="secondary mini" disabled={!!promotion.length} onClick={() => flip(!flipped)}><ArrowUpDown />Flip board</button>
@@ -164,7 +168,6 @@ export function Gomoku({ mode, paused, finish }: PlayProps) {
     setHistory([...history, i])
     audio.play(side === 1 ? 'step' : 'flip')
   }
-  useDelay(!paused && !end && ai, 380, () => place(stoneChoice(stones, side, mode)), history.length)
   useDelay(!paused && end, 630, () => finish(outcome({
     winner: win ? stones[win[0]] : 0, reason: win ? 'Five in a row!' : 'The board is full.',
   }, mode)))
@@ -201,7 +204,9 @@ export function Gomoku({ mode, paused, finish }: PlayProps) {
         </div>
       </div>
       <div className="tools">
-        <p role="status"><strong>{end ? 'Round over' : ai ? 'Computer is thinking…' : 'Line up five stones.'}</strong></p>
+        {ai && !end ? (
+          <ComputerTurn paused={paused} play={place} request={{ game: 'gomoku', mode, stones, side }} />
+        ) : <p role="status"><strong>{end ? 'Round over' : 'Line up five stones.'}</strong></p>}
         <div className="tool-line">
           <button className="secondary mini" disabled={!history.length || end}
             onClick={() => setHistory(history.slice(0, mode && !ai ? -2 : -1))}><Undo2 />Undo</button>

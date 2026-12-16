@@ -349,6 +349,26 @@ async function play(browser, url, width, height, colorScheme) {
   await tap('Serve')
   await page.getByText('Player 1 scores!').waitFor()
   await leave()
+  for (const [game, opening] of [['Chess', ['a2', 'a3']], ['Chinese Chess', ['a3', 'a4']], ['Gomoku', [111]]]) {
+    await tap(game)
+    await dialog.getByRole('button', { name: 'Hard', exact: true }).tap()
+    await tap('Play')
+    const turn = side => page.locator(`.strategy-status [data-player="${side}"][aria-current="true"]`)
+    await turn(1).waitFor()
+    const board = page.locator('.strategy-board')
+    const before = await board.locator('button').evaluateAll(items => items.map(el => el.ariaLabel))
+    if (game === 'Gomoku') await board.locator(`[data-point="${opening[0]}"]`).tap()
+    else for (const coord of opening) await square(coord)
+    await turn(2).waitFor()
+    if (game === 'Chess') {
+      await tap('Pause')
+      await tap('Resume')
+    }
+    await turn(1).waitFor({ timeout: 14000 })
+    await tap('Undo')
+    assert.deepEqual(await board.locator('button').evaluateAll(items => items.map(el => el.ariaLabel)), before)
+    await leave()
+  }
   assert.ok(page.url().endsWith('#two'))
   assert.deepEqual(faults, [])
   assert.equal(await page.locator('.warning').count(), 0)

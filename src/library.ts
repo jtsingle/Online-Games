@@ -328,9 +328,9 @@ const parking: Game[] = [
 
 const opponents: Game['modes'] = [
   { name: 'Two players', levels: 1, help: 'Take turns on one device. Undo takes back one move.' },
-  { name: 'Easy', levels: 1, help: 'Play first against a beginner computer. Take back your last turn with Undo.' },
-  { name: 'Medium', levels: 1, help: 'Play first against a computer that looks for strong moves.' },
-  { name: 'Hard', levels: 1, help: 'Play first against a computer that also considers your replies.' },
+  { name: 'Easy', levels: 1, help: 'You start. The computer spots obvious wins but leaves room to learn.' },
+  { name: 'Medium', levels: 1, help: 'You start. Watch for traps and counterattacks.' },
+  { name: 'Hard', levels: 1, help: 'You start. The computer plans several moves ahead and follows forcing lines.' },
 ]
 
 const strategy: Game[] = [

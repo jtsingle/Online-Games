@@ -22,6 +22,63 @@ import { western, chinese, advance, repeated, royalChoice } from '../src/games/s
 import { armyMoves, inCheck, moveArmy, startingArmy } from '../src/games/strategy/xiangqi.ts'
 import { fiveInARow, stoneChoice } from '../src/games/strategy/gomoku.ts'
 
+test('even Easy takes a checkmate and stops a single immediate Gomoku win', () => {
+  const mate = western('8/8/8/8/8/5k2/2q5/7K b - - 0 1')
+  const trap = chinese(Object.assign(Array(90).fill(''), { 3: 'r', 4: 'k', 77: 'r', 40: 'p', 85: 'K' }), 2)
+  const board = Array(225).fill(0)
+  board.fill(1, 0, 4)
+  const random = () => .75
+  assert.deepEqual([royalChoice(mate, 1, random).san, stoneChoice(board, 2, 1, random)], ['Qg2#', 4])
+  assert.equal(advance(trap, royalChoice(trap, 1, random)).ending?.winner, 2)
+})
+
+test('rematches vary sound opening replies in all three strategy games', () => {
+  const chess = western('rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1')
+  const army = chinese()
+  const centralCannon = advance(army, army.moves.find(m => m.from === 64 && m.to === 67))
+  const board = Array(225).fill(0)
+  board[112] = 1
+  for (const level of [1, 2, 3]) {
+    const replies = [0, .49, .95].map(value => {
+      const random = () => value
+      const first = royalChoice(chess, level, random)
+      const second = royalChoice(centralCannon, level, random)
+      const stone = stoneChoice(board, 2, level, random)
+      assert.ok(['e5', 'c5', 'e6', 'c6', 'd5', 'd6', 'Nf6', 'g6'].includes(first.san))
+      assert.ok(centralCannon.moves.includes(second) && !centralCannon.cells[second.to])
+      assert.ok(stone !== 112 && Math.abs(stone % 15 - 7) <= 1 && Math.abs(Math.floor(stone / 15) - 7) <= 1)
+      return [first.san, `${second.from}-${second.to}`, stone]
+    })
+    for (const game of [0, 1, 2]) assert.ok(new Set(replies.map(r => r[game])).size > 1)
+  }
+  const kingsPawn = ['e5', 'Nf3'].reduce((p, san) => advance(p, p.moves.find(m => m.san === san)), chess)
+  const continuations = [0, .49, .95].map(f => royalChoice(kingsPawn, 3, () => f).san)
+  assert.ok(continuations.every(m => ['Nf6', 'Nc6', 'd6'].includes(m)) && new Set(continuations).size > 1)
+})
+
+test('Hard forces mate in two instead of chasing checks in Chess and Chinese Chess', () => {
+  const chess = western('8/8/8/8/5k2/8/2q5/7K b - - 0 1')
+  const xiangqi = chinese(Object.assign(Array(90).fill(''), { 3: 'r', 4: 'k', 9: 'r', 49: 'P', 85: 'K' }), 2)
+  for (const root of [chess, xiangqi]) {
+    const chosen = royalChoice(root, 3, () => .5)
+    const reply = advance(root, chosen)
+    assert.ok(reply.moves.length > 0)
+    for (const response of reply.moves) {
+      const next = advance(reply, response)
+      assert.ok(next.moves.some(m => advance(next, m).ending?.winner === 2), `${root.kind} missed the forced win`)
+    }
+  }
+})
+
+test('Hard Gomoku prevents a two-ended four rather than starting an unrelated line', () => {
+  const board = Array(225).fill(0)
+  for (const i of [51, 55, 52, 65, 93, 56]) board[i] = 1
+  for (const i of [130, 154, 99, 113, 124]) board[i] = 2
+  const choice = stoneChoice(board, 2, 3, () => .5)
+  // Black can play 79 between 65 and 93, then win at either 37 or 107.
+  assert.ok([37, 79, 107].includes(choice), `Ignored the fork at 79 to play ${choice}`)
+})
+
 test('every parking lesson and sliding lot has a legal solution without overlap', () => {
   for (const lesson of lessons) {
     let car = lesson.start

@@ -6,7 +6,15 @@ Play 35 browser games in one touch-first arcade. On iPad, hold it upright for co
 
 ## Board games
 
-Pick **Easy**, **Medium** or **Hard** to play against the computer. You move first. **Two players** lets you share one screen. Undo takes back a full turn against the computer, or one move in a shared game. All opponents run locally.
+You move first against the computer. **Two players** lets you share one screen. Undo takes back a full turn against the computer, or one move in a shared game. The computer searches on your device in a Web Worker. Pause, Undo and Restart cancel pending replies. There is no server, account or model download.
+
+| Difficulty | What to expect |
+| --- | --- |
+| Easy | Spots immediate wins, but chooses among more alternatives and misses longer combinations. |
+| Medium | Looks for tactical replies, exchanges and developing threats. |
+| Hard | Searches further, follows forcing lines and chooses from a narrower set of top moves. |
+
+Rematches can start differently. These are family playing strengths, not calibrated Elo ratings or human-trained opponents.
 
 | Game | How to play |
 | --- | --- |
@@ -14,7 +22,9 @@ Pick **Easy**, **Medium** or **Hard** to play against the computer. You move fir
 | [Chinese Chess · 中国象棋](https://jtsingle.github.io/Online-Games/#xiangqi) | Red starts. Move on the intersections. Leaving the opponent without a legal move wins, even without check. |
 | [Gomoku · 五子棋](https://jtsingle.github.io/Online-Games/#gomoku) | Black starts. Tap an intersection or slide to aim. Freestyle rules: five or more in a line wins. |
 
-Chess uses [chess.js](https://github.com/jhlywa/chess.js) for move legality. The BSD license is included in both builds. The arcade automatically draws a chess game after threefold repetition or fifty moves without a capture or pawn move. Chinese Chess uses casual repetition rules: perpetual check loses, other threefold repetitions draw. Tournament chase adjudication is not included.
+Chess uses [chess.js](https://github.com/jhlywa/chess.js) for legality and [js-chess-engine](https://github.com/josefjadrny/js-chess-engine) for move analysis. Both builds include their BSD and MIT notices. The arcade automatically draws a chess game after threefold repetition or fifty moves without a capture or pawn move. Chinese Chess uses casual repetition rules: perpetual check loses, other threefold repetitions draw. Tournament chase adjudication is not included.
+
+The arcade uses its own Chinese Chess and Gomoku searches. They use alpha-beta pruning to skip unpromising lines, extend exchanges or forced defenses, and vary closely scored alternatives. Design references include [Stockfish's difficulty settings](https://official-stockfish.github.io/docs/stockfish-wiki/Stockfish-FAQ.html#how-do-skill-level-and-uci-elo-work), [Pikafish's search guide](https://www.pikafish.com/wiki/en/reference/search-algorithms.html) and [Rapfi](https://github.com/dotb1ue/rapfi). Those engines are not distributed with the arcade.
 
 ## [For two](https://jtsingle.github.io/Online-Games/#two)
 
