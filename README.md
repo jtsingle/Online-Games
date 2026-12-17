@@ -150,6 +150,23 @@ With no Firebase settings, the build remains guest-only. Use a dedicated [Fireba
 
 GitHub Pages is the primary host. In **Settings → Pages** the source is **GitHub Actions**. The [workflow](./.github/workflows/pages.yml) checks, builds and deploys `main`. Only the generated `dist` directory goes to the site. The relative Vite base also supports hosting at the root of a domain.
 
+### Vercel backend
+
+Import the repository root as an **Other** project on Vercel Hobby. [vercel.json](./vercel.json) runs `pnpm build:api` and deploys only the Node functions and generated game limits in `dist-api`. The limits come from the actual arcade registry. The backend runs near the Oregon database; Vercel does not host a second copy of the UI.
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET /v1/health` | Public liveness check, no database operation |
+| `GET /v1/me` | Verified Firebase UID and sign-in provider |
+| `GET /v1/me/progress` | Load the current player's modes and stages |
+| `PATCH /v1/me/progress` | Merge changed modes and stages in a Firestore transaction, retaining completed levels and high scores |
+
+The account routes require an HTTPS bearer token issued by Firebase Authentication for this project. The server derives the document path from the verified identity. It never accepts a player ID in the JSON body. Send only `modes` and `stages` (maximum 32 KiB); errors use `application/problem+json`. Progress is self-reported, not proof of a competitive result.
+
+Use [Vercel OIDC federation](https://vercel.com/docs/oidc/gcp) with a Google workload pool, not a private key. Set the **Production** variables `FIREBASE_PROJECT_ID` and `GOOGLE_WORKLOAD_PROVIDER` (format `projects/NUMBER/locations/global/workloadIdentityPools/POOL/providers/PROVIDER`). The provider uses the team issuer and default audience. Restrict it to the exact Vercel project and production environment. Give only that principal the Firestore transaction permissions `datastore.databases.get`, `datastore.entities.get`, `datastore.entities.create` and `datastore.entities.update`. Never grant access to previews or repository forks.
+
+The private [scheduled check](./api/check.ts) runs daily at 08:00 UTC within Vercel's scheduling window. It calls the production health route and reads `system/health` without touching player data. A missing document is fine; a failed read fails the check. Review outcomes in **Vercel → Schedules**. Request logs include status, duration and a request ID, not player profiles or credentials.
+
 ### Optional Cloudflare Pages setup
 
 1. Sign into [Cloudflare Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages) on the free plan. Select **Create application → Pages → Import an existing Git repository**.

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "pnpm run build:api",
+  "outputDirectory": "dist-api",
+  "regions": ["pdx1"],
+  "rewrites": [
+    { "source": "/v1/health", "destination": "/api/arcade" },
+    { "source": "/v1/me", "destination": "/api/arcade" },
+    { "source": "/v1/me/progress", "destination": "/api/arcade" }
+  ],
+  "functions": {
+    "api/arcade.ts": { "maxDuration": 30 },
+    "api/check.ts": {
+      "maxDuration": 30,
+      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
+    }
+  },
+  "schedules": {
+    "arcade-health": { "schedule": "0 8 * * *", "function": "api/check" }
+  }
+}
