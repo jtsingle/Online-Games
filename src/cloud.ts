@@ -3,10 +3,10 @@ import {
   browserPopupRedirectResolver, browserSessionPersistence, connectAuthEmulator, GoogleAuthProvider,
   initializeAuth, OAuthProvider, onAuthStateChanged, signInWithPopup, signOut, type User,
 } from 'firebase/auth'
-import { connectFirestoreEmulator, doc, getDoc, getFirestore, runTransaction, type DocumentSnapshot } from 'firebase/firestore/lite'
 import { games } from './library'
 import type { Game, Outcome } from './model'
-import { mergeStatus, readStatus, record, type PlayStatus } from './progress'
+import { mergeStatus, readStatus, type PlayStatus } from './playStatus'
+import { record } from './progress'
 
 const projectId = import.meta.env.VITE_FIREBASE_PROJECT_ID
 const app = initializeApp({
@@ -15,10 +15,13 @@ const app = initializeApp({
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
 })
 const auth = initializeAuth(app, { persistence: browserSessionPersistence })
-const db = getFirestore(app)
-if (import.meta.env.DEV && import.meta.env.MODE === 'emulator' && projectId === 'demo-online-games') {
+const apiOrigin = import.meta.env.VITE_PROGRESS_API_ORIGIN
+const emulated = import.meta.env.DEV && import.meta.env.MODE === 'emulator' && projectId === 'demo-online-games'
+if (emulated) {
   connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
-  connectFirestoreEmulator(db, '127.0.0.1', 8080)
+}
+if (!apiOrigin || !(emulated ? /^http:\/\/127\.0\.0\.1:\d+$/ : /^https:\/\/[a-z0-9.-]+$/).test(apiOrigin)) {
+  throw new Error('Invalid progress server')
 }
 
 export type Provider = 'google' | 'microsoft'
@@ -34,18 +37,26 @@ export const logout = () => signOut(auth)
 
 const empty = (): PlayStatus => ({ modes: {}, stages: {} })
 const hasEdits = (changes: PlayStatus) => Object.keys(changes.stages).length > 0
-const read = (snapshot: DocumentSnapshot) => snapshot.exists() ? readStatus(snapshot.data(), games) : empty()
+class SignInRequired extends Error {}
 
-async function exchange(uid: string, changes: PlayStatus) {
-  if (auth.currentUser?.uid !== uid) throw new Error('The account changed')
-  const ref = doc(db, 'progress', uid)
-  if (!hasEdits(changes)) return read(await getDoc(ref))
-  return runTransaction(db, async transaction => {
-    const remote = read(await transaction.get(ref))
-    const status = mergeStatus(remote, changes, games)
-    transaction.set(ref, status)
-    return status
-  })
+async function exchange(user: User, changes: PlayStatus) {
+  const save = hasEdits(changes)
+  async function send(refresh: boolean) {
+    const idToken = await user.getIdToken(refresh)
+    if (auth.currentUser?.uid !== user.uid) throw new SignInRequired()
+    return fetch(`${apiOrigin}/v1/me/progress`, {
+      method: save ? 'PATCH' : 'GET',
+      credentials: 'omit', redirect: 'error', cache: 'no-store',
+      headers: { Authorization: `Bearer ${idToken}`, ...(save ? { 'Content-Type': 'application/json' } : {}) },
+      body: save ? JSON.stringify(changes) : undefined,
+      signal: AbortSignal.timeout(20000),
+    })
+  }
+  let result = await send(false)
+  if (result.status === 401) result = await send(true)
+  if (result.status === 401) throw new SignInRequired()
+  if (!result.ok) throw new Error(`Progress server returned ${result.status}`)
+  return readStatus(await result.json(), games)
 }
 
 export type Account = {
@@ -108,18 +119,22 @@ function openSave(user: User, notify: (account: Account) => void) {
     pending = empty()
     publish()
     try {
-      const confirmed = await exchange(uid, sending)
+      const confirmed = await exchange(user, sending)
       if (closed) return
       account.status = mergeStatus(confirmed, pending, games)
       sending = empty()
       cache()
-    } catch {
+    } catch (error) {
       if (closed) return
       pending = unsaved()
       sending = empty()
-      account.error = account.status
-        ? 'Progress has not synced. Check your connection and try again.'
-        : 'Could not load your progress. Retry or sign out to play as a guest.'
+      if (error instanceof SignInRequired) {
+        account.error = 'Sign out and sign back in to sync your progress.'
+      } else {
+        account.error = account.status
+          ? 'Progress has not synced. Check your connection and try again.'
+          : 'Could not load your progress. Retry or sign out to play as a guest.'
+      }
     }
     account.saving = false
     publish()

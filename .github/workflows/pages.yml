@@ -35,6 +35,7 @@ jobs:
           VITE_FIREBASE_APP_ID: ${{ vars.FIREBASE_APP_ID }}
           VITE_FIREBASE_API_KEY: ${{ secrets.FIREBASE_WEB_API_KEY }}
           VITE_FIREBASE_MICROSOFT: ${{ vars.FIREBASE_MICROSOFT }}
+          VITE_PROGRESS_API_ORIGIN: ${{ vars.PROGRESS_API_ORIGIN }}
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist

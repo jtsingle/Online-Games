@@ -2,7 +2,6 @@ import { useRef, useState } from 'react'
 import { z } from 'zod'
 import type { Game, Outcome } from './model'
 import { nextLevel, statusSchema, type PlayStatus } from './playStatus.ts'
-export { mergeStatus, readStatus, type PlayStatus } from './playStatus.ts'
 
 const options = z.object({
   muted: z.boolean(),

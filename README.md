@@ -104,7 +104,7 @@ Play as a guest or use the **Sign in** button (person icon on phones) at the top
 - **Signed in:** Selected game modes, completed levels, next levels and best scores sync at game start and finish. Use the same sign-in on another device. Select **Sync now** to refresh an already open tab. If offline, pending changes are kept on the device for that account and retried when the connection returns or the same account signs back in. Wait for **Progress saved** before clearing site data.
 - **Always local:** Favorites, sound and motion settings are shared on this browser. Reloading starts a fresh round, not a half-played board.
 
-Firebase Authentication handles the provider identity (including name and email when provided). Firestore uses the Firebase user ID to identify a single progress document. The game does not put names, email addresses, device preferences or passwords in that document. The arcade does not use analytics, chat, ads or in-app purchases. Hosting and authentication providers may log requests.
+Firebase Authentication handles the provider identity (including name and email when provided). The browser sends signed-in progress to the [Vercel backend](#vercel-backend), not directly to Firestore. The backend uses the verified Firebase user ID to identify a single progress document. The game does not put names, email addresses, device preferences or passwords in that document. The arcade does not use analytics, chat, ads or in-app purchases. Hosting and authentication providers may log requests.
 
 ## Run locally
 
@@ -118,6 +118,7 @@ pnpm dev
 ```sh
 pnpm lint
 pnpm test
+pnpm build:api
 pnpm build
 pnpm exec playwright install chromium webkit
 pnpm test:browser
@@ -133,18 +134,19 @@ Run `pnpm offline` to generate a standalone `bundle.html` with all artwork and s
 With no Firebase settings, the build remains guest-only. Use a dedicated [Firebase Spark](https://firebase.google.com/pricing) project for an account-enabled deployment. The free Firestore Standard quota includes 1 GiB of data, 50,000 daily reads and 20,000 daily writes. No billing upgrade is required.
 
 1. Register a Web app without Hosting. No Analytics SDK is needed. Enable [Google](https://firebase.google.com/docs/auth/web/google-signin) in Authentication and authorize the site's hostname (for this site, `jtsingle.github.io`). Use a pop-up opened directly by the sign-in tap because the hosting domain differs from Firebase's auth domain.
-2. Create the **(default)** Firestore Standard database in **production** mode. Publish [firestore.rules](./firestore.rules) in the Firebase console before enabling accounts. Each signed-in user can access only `progress/{their Firebase UID}`. The client merges completed levels and best scores in a transaction. Do not use test mode.
-3. Supply the **Web app** identifiers below. Firebase [web keys are public project identifiers](https://firebase.google.com/docs/projects/api-keys) included in browser builds, not permission to read the database. Use a Firebase-only key. Never supply a service account or OAuth client secret to the site or build.
+2. Create the **(default)** Firestore Standard database in **production** mode. Deploy the [Vercel backend](#vercel-backend) and publish [firestore.rules](./firestore.rules) to deny all direct client access. When migrating from a client-only version, switch the website first and verify a signed-in save **before** publishing the new rules. The document path `progress/{Firebase UID}` stays the same. Older open tabs should reload to use the new backend.
+3. Supply the **Web app** identifiers and API origin below. Firebase [web keys are public project identifiers](https://firebase.google.com/docs/projects/api-keys) included in browser builds, not permission to read the database. Use a Firebase-only key. Never supply a service account or OAuth client secret to the site or build.
 
 | Web setting | Local `.env.local` | GitHub Actions repository setting |
 | --- | --- | --- |
 | `projectId` | `VITE_FIREBASE_PROJECT_ID` | variable `FIREBASE_PROJECT_ID` |
 | `appId` | `VITE_FIREBASE_APP_ID` | variable `FIREBASE_APP_ID` |
 | `apiKey` | `VITE_FIREBASE_API_KEY` | secret `FIREBASE_WEB_API_KEY` |
+| API origin (HTTPS, no trailing slash) | `VITE_PROGRESS_API_ORIGIN` | variable `PROGRESS_API_ORIGIN` |
 
 **Optional Microsoft sign-in** (off by default): [register a web application](https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app) for personal Microsoft accounts. Use the exact Web redirect URI shown by [Firebase's Microsoft provider](https://firebase.google.com/docs/auth/web/microsoft-oauth), normally `https://PROJECT_ID.firebaseapp.com/__/auth/handler`. Enter the application ID and client secret in that provider's console only. Renew the secret before expiry. Once enabled, set the repository variable `FIREBASE_MICROSOFT=true` (locally `VITE_FIREBASE_MICROSOFT=true`) and rebuild. Players do not need to join the app owner's directory.
 
-**Local account tests:** With the Firebase CLI, Java 21 or newer and Playwright browsers installed, run `pnpm test:accounts`. It runs the Auth and Firestore emulators on loopback with a synthetic demo project, not the live database. Use `pnpm test` for merge logic without emulators.
+**Local account tests:** With the Firebase CLI, Java 21 or newer and Playwright browsers installed, run `pnpm test:accounts`. It runs the actual HTTP handlers with the Auth and Firestore emulators on loopback and a synthetic demo project, not the live database. It tests concurrent writes, denied direct access, two browsers, guest isolation and reconnects. Use `pnpm test` for HTTP contract and merge tests without emulators.
 
 ## Publishing
 
@@ -152,7 +154,7 @@ GitHub Pages is the primary host. In **Settings → Pages** the source is **GitH
 
 ### Vercel backend
 
-Import the repository root as an **Other** project on Vercel Hobby. [vercel.json](./vercel.json) runs `pnpm build:api` and deploys only the Node functions and generated game limits in `dist-api`. The limits come from the actual arcade registry. The backend runs near the Oregon database; Vercel does not host a second copy of the UI.
+The [production health endpoint](https://online-games-api.vercel.app/v1/health) is served by Vercel Hobby. Import the repository root as an **Other** project. [vercel.json](./vercel.json) runs `pnpm build:api` and deploys only the Node functions and generated game limits in `dist-api`. The limits come from the actual arcade registry. The backend runs near the Oregon database; Vercel does not host a second copy of the UI.
 
 | Method and path | Purpose |
 | --- | --- |
@@ -163,7 +165,7 @@ Import the repository root as an **Other** project on Vercel Hobby. [vercel.json
 
 The account routes require an HTTPS bearer token issued by Firebase Authentication for this project. The server derives the document path from the verified identity. It never accepts a player ID in the JSON body. Send only `modes` and `stages` (maximum 32 KiB); errors use `application/problem+json`. Progress is self-reported, not proof of a competitive result.
 
-Use [Vercel OIDC federation](https://vercel.com/docs/oidc/gcp) with a Google workload pool, not a private key. Set the **Production** variables `FIREBASE_PROJECT_ID` and `GOOGLE_WORKLOAD_PROVIDER` (format `projects/NUMBER/locations/global/workloadIdentityPools/POOL/providers/PROVIDER`). The provider uses the team issuer and default audience. Restrict it to the exact Vercel project and production environment. Give only that principal the Firestore transaction permissions `datastore.databases.get`, `datastore.entities.get`, `datastore.entities.create` and `datastore.entities.update`. Never grant access to previews or repository forks.
+Use [Vercel OIDC federation](https://vercel.com/docs/oidc/gcp) with a Google workload pool, not a private key. Set the **Production** variables `FIREBASE_PROJECT_ID` and `GOOGLE_WORKLOAD_PROVIDER` (format `projects/NUMBER/locations/global/workloadIdentityPools/POOL/providers/PROVIDER`). The provider uses the team issuer and default audience. Map `google.subject` to `assertion.project_id`, require the exact production `assertion.sub` and `assertion.environment == 'production'`, and bind only the immutable Vercel project ID. Grant that principal the Firestore transaction permissions `datastore.databases.get`, `datastore.entities.get`, `datastore.entities.create` and `datastore.entities.update`. Never grant access to previews or repository forks. The browser origin is restricted to `https://jtsingle.github.io` in [the API entry point](./api/arcade.ts).
 
 The private [scheduled check](./api/check.ts) runs daily at 08:00 UTC within Vercel's scheduling window. It calls the production health route and reads `system/health` without touching player data. A missing document is fine; a failed read fails the check. Review outcomes in **Vercel → Schedules**. Request logs include status, duration and a request ID, not player profiles or credentials.
 
@@ -171,7 +173,7 @@ The private [scheduled check](./api/check.ts) runs daily at 08:00 UTC within Ver
 
 1. Sign into [Cloudflare Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages) on the free plan. Select **Create application → Pages → Import an existing Git repository**.
 2. Connect GitHub and limit the app's access to **jtsingle/Online-Games**. Select that repository.
-3. Set the production branch to `main`, build command to `pnpm build`, output directory to `dist`, and leave the root directory at the repository root. Use Node.js `24` and pnpm `10.34.9` if asked. For guest-only play, no API keys or backend are needed. For accounts, set the three `VITE_FIREBASE_` identifiers and authorize the additional hostname.
+3. Set the production branch to `main`, build command to `pnpm build`, output directory to `dist`, and leave the root directory at the repository root. Use Node.js `24` and pnpm `10.34.9` if asked. For guest-only play, no API keys or backend are needed. For accounts, set the web identifiers and API origin, authorize the hostname in Firebase Auth and allow the new origin in the backend.
 4. Select **Save and Deploy**. Test the assigned `pages.dev` address on your phone. GitHub Pages continues to work independently.
 
 [Cloudflare setup guide](https://developers.cloudflare.com/pages/get-started/git-integration/) · [Free plan limits](https://developers.cloudflare.com/pages/platform/limits/)
