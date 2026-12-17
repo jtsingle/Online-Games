@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronLeft, Home as House, Pause, Play, RotateCcw, Settings2, Settings as Gear, Volume2, VolumeX } from 'lucide-react'
+import { ChevronLeft, CloudCheck, CloudOff, CloudUpload, Home as House, Pause, Play, RotateCcw, Settings2, Settings as Gear, UserRound, Volume2, VolumeX } from 'lucide-react'
 import { audio } from './audio'
+import type { Account } from './cloud'
+import { AccountPanel } from './components/Account'
 import { Brand, Home, type Group } from './components/Home'
 import { Launch, ResultPanel, SettingsPanel } from './components/Panels'
 import { Panel } from './components/ui/dialog'
@@ -29,7 +31,33 @@ function linkedShelf(previous: Group = 'All games'): Group {
 }
 
 export default function App() {
-  const { profile, update, warning } = useProfile()
+  const [client, setClient] = useState<typeof import('./cloud')>()
+  const [account, setAccount] = useState<Account>()
+  const [checking, check] = useState(!!import.meta.env.VITE_FIREBASE_PROJECT_ID)
+  useEffect(() => {
+    if (!import.meta.env.VITE_FIREBASE_PROJECT_ID) return
+    let stopped = false
+    let unsubscribe: (() => void) | undefined
+    import('./cloud').then(api => {
+      if (stopped) return
+      setClient(api)
+      unsubscribe = api.watch(player => {
+        setAccount(player)
+        check(false)
+      })
+    }).catch(() => {
+      if (!stopped) check(false)
+    })
+    return () => { stopped = true; unsubscribe?.() }
+  }, [])
+  if (checking) return <div className="frame"><Brand /><p role="status">Opening games…</p></div>
+  return <Arcade key={account?.uid} account={account} client={client} />
+}
+
+function Arcade({ client, account }: { client?: typeof import('./cloud'); account?: Account }) {
+  const { profile: local, update, warning } = useProfile()
+  const profile = account?.status ? { ...local, ...account.status } : local
+  const [accountOpen, showAccount] = useState(false)
   const [group, select] = useState<Group>(() => linkedShelf())
   const [picked, pick] = useState<Game | undefined>(linkedGame)
   const [session, setSession] = useState<Session>()
@@ -40,7 +68,7 @@ export default function App() {
   const scroll = useRef(0)
   const ended = useRef(false)
   const { settings } = profile
-  const blocked = paused || settingsOpen || !!picked || !!result
+  const blocked = paused || accountOpen || settingsOpen || !!picked || !!result
   const theme = session && !blocked && session.game.id !== 'horns' ? games.indexOf(session.game) : null
   const entry = session && progress(profile, session.game, session.mode)
   const total = session?.game.modes[session.mode].levels ?? 0
@@ -65,6 +93,7 @@ export default function App() {
       pause(false)
       setResult(undefined)
       showSettings(false)
+      showAccount(false)
       requestAnimationFrame(() => window.scrollTo(0, scroll.current))
     }
     window.addEventListener('audio-unavailable', fail)
@@ -114,6 +143,11 @@ export default function App() {
     history.replaceState(null, '', shelfUrl(value))
   }
 
+  function save(game: Game, mode: number, level: number, outcome?: Outcome) {
+    if (account) account.play(game, mode, level, outcome)
+    else update(previous => record(previous, game, mode, level, outcome))
+  }
+
   function start(game: Game, mode: number, level: number) {
     if (!session) {
       scroll.current = window.scrollY
@@ -125,7 +159,7 @@ export default function App() {
     pause(false)
     setResult(undefined)
     setSession({ game, mode, level, attempt: (session?.attempt ?? 0) + 1 })
-    update(previous => record(previous, game, mode, level))
+    save(game, mode, level)
     requestAnimationFrame(() => window.scrollTo(0, 0))
   }
 
@@ -134,7 +168,7 @@ export default function App() {
     ended.current = true
     setResult(outcome)
     audio.play(outcome.cleared ? 'win' : 'end')
-    update(previous => record(previous, session.game, session.mode, session.level, outcome))
+    save(session.game, session.mode, session.level, outcome)
   }
 
   function closeOptions() {
@@ -145,6 +179,8 @@ export default function App() {
   const home = () => history.back()
   const again = () => { if (session) start(session.game, session.mode, session.level) }
   const muteLabel = settings.muted ? 'Unmute' : 'Mute all'
+  const accountLabel = !account ? 'Sign in' : account.error ? 'Sync failed' : account.saving ? 'Saving' : 'Account'
+  const AccountIcon = !account ? UserRound : account.error ? CloudOff : account.saving ? CloudUpload : CloudCheck
   return (
     <div className={session ? 'frame playing' : 'frame'}>
       <header className="top">
@@ -158,6 +194,12 @@ export default function App() {
           </div>
         ) : <Brand />}
         <div className="top-actions">
+          {!session && import.meta.env.VITE_FIREBASE_PROJECT_ID && (
+            <button className="icon account-button" aria-label={accountLabel} title={accountLabel}
+              onClick={() => showAccount(true)}>
+              <AccountIcon /><span>{accountLabel}</span>
+            </button>
+          )}
           <button className="icon" data-quiet="" title={muteLabel} aria-label={muteLabel}
             onClick={() => change({ muted: !settings.muted })}>
             {settings.muted ? <VolumeX /> : <Volume2 />}
@@ -175,7 +217,9 @@ export default function App() {
       ) : (
         <Home profile={profile} group={group} select={selectShelf} choose={pick} start={start} favorite={favorite} />
       )}
-      {settingsOpen ? (
+      {accountOpen || (account && !account.status) ? (
+        <AccountPanel client={client} account={account} close={() => showAccount(false)} />
+      ) : settingsOpen ? (
         <SettingsPanel settings={settings} change={change} close={() => showSettings(false)} />
       ) : picked ? (
         <Launch game={picked} profile={profile} close={closeOptions} start={(mode, level) => start(picked, mode, level)} />

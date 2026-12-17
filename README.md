@@ -6,7 +6,7 @@ Play 35 browser games in one touch-first arcade. On iPad, hold it upright for co
 
 ## Board games
 
-You move first against the computer. **Two players** lets you share one screen. Undo takes back a full turn against the computer, or one move in a shared game. The computer searches on your device in a Web Worker. Pause, Undo and Restart cancel pending replies. There is no server, account or model download.
+You move first against the computer. **Two players** lets you share one screen. Undo takes back a full turn against the computer, or one move in a shared game. The computer searches on your device in a Web Worker. Pause, Undo and Restart cancel pending replies. No server, account or model download is required to play.
 
 | Difficulty | What to expect |
 | --- | --- |
@@ -96,9 +96,15 @@ Select a game card to choose its mode. Tap the level row to pick a level. During
 
 Games show the goal and let you choose your own moves. Parking School, Color Parking, Tow Truck Rescue, Treasure Team and Animal Pairs combine previously separate progress records, keeping completed levels from both modes.
 
-Favorites, settings, completed levels, next level and applicable best scores use browser storage. A reload starts a fresh round; it does not restore a half-played board. Progress is shared on that browser and site only. Changing devices, browsers or hosting domains does not transfer it. Clearing site data removes it.
+### Optional accounts and saved progress
 
-The static app has no user accounts, chat, ads, in-app purchases or analytics. All art is bundled, and the music and sound effects are synthesized locally. The hosting provider still handles web requests and may log visits.
+Play as a guest or use the **Sign in** button (person icon on phones) at the top of the game library. A parent can use **Sign in with Google** for one private save per account. Sign out from the account menu before handing the device to someone else. The sign-in lasts for the browser tab session.
+
+- **Guests:** Progress stays on this browser and site. Signing in never uploads or replaces the guest save.
+- **Signed in:** Selected game modes, completed levels, next levels and best scores sync at game start and finish. Use the same sign-in on another device. Select **Sync now** to refresh an already open tab. If offline, pending changes are kept on the device for that account and retried when the connection returns or the same account signs back in. Wait for **Progress saved** before clearing site data.
+- **Always local:** Favorites, sound and motion settings are shared on this browser. Reloading starts a fresh round, not a half-played board.
+
+Firebase Authentication handles the provider identity (including name and email when provided). Firestore uses the Firebase user ID to identify a single progress document. The game does not put names, email addresses, device preferences or passwords in that document. The arcade does not use analytics, chat, ads or in-app purchases. Hosting and authentication providers may log requests.
 
 ## Run locally
 
@@ -120,7 +126,25 @@ pnpm test:tablet
 
 The browser checks open an isolated production preview. `test:tablet` checks WebKit in portrait and landscape at five iPad Air and Pro viewport sizes and runs playthroughs on two of them. These checks do not replace tests on physical devices. To test a deployment, set `ARCADE_URL` to its full HTTPS URL before running either browser script.
 
-Run `pnpm offline` to generate a standalone `bundle.html` with all artwork and sounds embedded. Open it in a desktop browser without a network connection. It is separate from the hosted build and has its own local saves.
+Run `pnpm offline` to generate a standalone `bundle.html` with all artwork and sounds embedded. Open it in a desktop browser without a network connection. It has its own local saves and does not include the Firebase client.
+
+### Configuring cloud saves
+
+With no Firebase settings, the build remains guest-only. Use a dedicated [Firebase Spark](https://firebase.google.com/pricing) project for an account-enabled deployment. The free Firestore Standard quota includes 1 GiB of data, 50,000 daily reads and 20,000 daily writes. No billing upgrade is required.
+
+1. Register a Web app without Hosting. No Analytics SDK is needed. Enable [Google](https://firebase.google.com/docs/auth/web/google-signin) in Authentication and authorize the site's hostname (for this site, `jtsingle.github.io`). Use a pop-up opened directly by the sign-in tap because the hosting domain differs from Firebase's auth domain.
+2. Create the **(default)** Firestore Standard database in **production** mode. Publish [firestore.rules](./firestore.rules) in the Firebase console before enabling accounts. Each signed-in user can access only `progress/{their Firebase UID}`. The client merges completed levels and best scores in a transaction. Do not use test mode.
+3. Supply the **Web app** identifiers below. Firebase [web keys are public project identifiers](https://firebase.google.com/docs/projects/api-keys) included in browser builds, not permission to read the database. Use a Firebase-only key. Never supply a service account or OAuth client secret to the site or build.
+
+| Web setting | Local `.env.local` | GitHub Actions repository setting |
+| --- | --- | --- |
+| `projectId` | `VITE_FIREBASE_PROJECT_ID` | variable `FIREBASE_PROJECT_ID` |
+| `appId` | `VITE_FIREBASE_APP_ID` | variable `FIREBASE_APP_ID` |
+| `apiKey` | `VITE_FIREBASE_API_KEY` | secret `FIREBASE_WEB_API_KEY` |
+
+**Optional Microsoft sign-in** (off by default): [register a web application](https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app) for personal Microsoft accounts. Use the exact Web redirect URI shown by [Firebase's Microsoft provider](https://firebase.google.com/docs/auth/web/microsoft-oauth), normally `https://PROJECT_ID.firebaseapp.com/__/auth/handler`. Enter the application ID and client secret in that provider's console only. Renew the secret before expiry. Once enabled, set the repository variable `FIREBASE_MICROSOFT=true` (locally `VITE_FIREBASE_MICROSOFT=true`) and rebuild. Players do not need to join the app owner's directory.
+
+**Local account tests:** With the Firebase CLI, Java 21 or newer and Playwright browsers installed, run `pnpm test:accounts`. It runs the Auth and Firestore emulators on loopback with a synthetic demo project, not the live database. Use `pnpm test` for merge logic without emulators.
 
 ## Publishing
 
@@ -130,7 +154,7 @@ GitHub Pages is the primary host. In **Settings → Pages** the source is **GitH
 
 1. Sign into [Cloudflare Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages) on the free plan. Select **Create application → Pages → Import an existing Git repository**.
 2. Connect GitHub and limit the app's access to **jtsingle/Online-Games**. Select that repository.
-3. Set the production branch to `main`, build command to `pnpm build`, output directory to `dist`, and leave the root directory at the repository root. Use Node.js `24` and pnpm `10.34.9` if asked. No API keys or backend are needed.
+3. Set the production branch to `main`, build command to `pnpm build`, output directory to `dist`, and leave the root directory at the repository root. Use Node.js `24` and pnpm `10.34.9` if asked. For guest-only play, no API keys or backend are needed. For accounts, set the three `VITE_FIREBASE_` identifiers and authorize the additional hostname.
 4. Select **Save and Deploy**. Test the assigned `pages.dev` address on your phone. GitHub Pages continues to work independently.
 
 [Cloudflare setup guide](https://developers.cloudflare.com/pages/get-started/git-integration/) · [Free plan limits](https://developers.cloudflare.com/pages/platform/limits/)

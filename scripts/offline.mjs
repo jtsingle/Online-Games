@@ -11,7 +11,10 @@ for (const name of [...Object.keys(cues), ...tracks]) {
   clips[name] = `data:audio/wav;base64,${wav.toString('base64')}`
 }
 const buildResult = await build({
-  define: { 'import.meta.env.OFFLINE_CLIPS': JSON.stringify(clips), 'process.env.NODE_ENV': '"production"' },
+  define: {
+    'import.meta.env.OFFLINE_CLIPS': JSON.stringify(clips), 'process.env.NODE_ENV': '"production"',
+    'import.meta.env.VITE_FIREBASE_PROJECT_ID': '""',
+  },
   build: {
     write: false,
     lib: { entry: 'src/main.tsx', name: 'OnlineGames', formats: ['iife'] },

@@ -22,7 +22,53 @@ const schema = z.object({
 })
 export type Profile = z.infer<typeof schema>
 export type Settings = Profile['settings']
+export type PlayStatus = Pick<Profile, 'modes' | 'stages'>
 const key = 'online-games:v1'
+
+const statusSchema = schema.pick({ modes: true, stages: true }).strict()
+
+export function readStatus(data: unknown, games: Game[]): PlayStatus {
+  const result = statusSchema.parse(data)
+  for (const [id, mode] of Object.entries(result.modes)) {
+    if (!games.find(game => game.id === id)?.modes[mode]) throw new Error('Unknown play mode')
+  }
+  for (const [key, stage] of Object.entries(result.stages)) {
+    const [id, index] = key.split(':')
+    const levels = games.find(game => game.id === id)?.modes[Number(index)]?.levels
+    if (!levels || key !== `${id}:${Number(index)}` || stage.next > levels ||
+        stage.cleared.some(level => level > levels) || new Set(stage.cleared).size !== stage.cleared.length) {
+      throw new Error('Invalid stage progress')
+    }
+  }
+  return result
+}
+
+function nextLevel(level: number, total: number, cleared: Set<number>) {
+  for (let offset = 1; offset <= total; offset++) {
+    const candidate = ((level - 1 + offset) % total) + 1
+    if (!cleared.has(candidate)) return candidate
+  }
+  return level
+}
+
+// Merge only the modes played on this device, never a stale copy of the entire account.
+export function mergeStatus(remote: PlayStatus, changes: PlayStatus, games: Game[]): PlayStatus {
+  const stages = { ...remote.stages }
+  for (const [key, edit] of Object.entries(changes.stages)) {
+    const stored = stages[key]
+    if (!stored) { stages[key] = edit; continue }
+    const cleared = new Set([...stored.cleared, ...edit.cleared])
+    let next = edit.next
+    if (stored.cleared.includes(next) && !edit.cleared.includes(next)) {
+      const [id, mode] = key.split(':')
+      const game = games.find(game => game.id === id)
+      if (!game) throw new Error('Unknown game')
+      next = nextLevel(next, game.modes[Number(mode)].levels, cleared)
+    }
+    stages[key] = { next, cleared: [...cleared], best: Math.max(stored.best, edit.best) }
+  }
+  return { modes: { ...remote.modes, ...changes.modes }, stages }
+}
 
 function loadProfile() {
   const profile: Profile = {
@@ -80,7 +126,7 @@ export function currentMode(profile: Profile, game: Game) {
   return game.modes[mode] ? mode : 0
 }
 
-export function progress(profile: Profile, game: Game, mode: number) {
+export function progress(profile: PlayStatus, game: Game, mode: number) {
   const entry = profile.stages[`${game.id}:${mode}`] ?? { next: 1, cleared: [], best: 0 }
   const { levels, newFrom } = game.modes[mode]
   // A completed campaign used to leave the last replayed level as the next one.
@@ -91,18 +137,12 @@ export function progress(profile: Profile, game: Game, mode: number) {
   return { ...entry, next: Math.min(entry.next, levels) }
 }
 
-export function record(profile: Profile, game: Game, mode: number, level: number, outcome?: Outcome): Profile {
+export function record<T extends PlayStatus>(profile: T, game: Game, mode: number, level: number, outcome?: Outcome): T {
   const previous = progress(profile, game, mode)
   const cleared = new Set(previous.cleared)
   if (outcome?.cleared) cleared.add(level)
   const total = game.modes[mode].levels
-  let next = level
-  if (outcome?.cleared) {
-    for (let offset = 1; offset <= total; offset++) {
-      const candidate = ((level - 1 + offset) % total) + 1
-      if (!cleared.has(candidate)) { next = candidate; break }
-    }
-  }
+  const next = outcome?.cleared ? nextLevel(level, total, cleared) : level
   const best = Math.max(previous.best, outcome?.score ?? 0)
   return {
     ...profile,

@@ -97,7 +97,7 @@ export function SettingsPanel({ settings, change, close }: {
         <strong>Reduce motion</strong>
         <Switch label="Reduce motion" checked={settings.calm} onChange={calm => change({ calm })} />
       </div>
-      <p className="tip">Music plays during games. Progress and settings stay in this browser.</p>
+      <p className="tip">Music plays during games. Favorites and settings stay in this browser.</p>
       <button className="primary" onClick={close}>Done</button>
     </Panel>
   )

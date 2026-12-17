@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { directions, neighbor, range, seeded } from '../src/games/grid.ts'
+import { mergeStatus, readStatus, record } from '../src/progress.ts'
 import { advanceSnake, grove, newSnake } from '../src/games/orchard.ts'
 import { newBricks, serve, tickBricks } from '../src/games/brickEngine.ts'
 import { newRun, jump, tickRun, bunnyX } from '../src/games/clouds.ts'
@@ -77,6 +78,28 @@ test('Hard Gomoku prevents a two-ended four rather than starting an unrelated li
   const choice = stoneChoice(board, 2, 3, () => .5)
   // Black can play 79 between 65 and 93, then win at either 37 or 107.
   assert.ok([37, 79, 107].includes(choice), `Ignored the fork at 79 to play ${choice}`)
+})
+
+test('cross-device saves keep both wins, the best score and untouched games', () => {
+  const games = [{ id: 'school', modes: [{ levels: 12 }] }, { id: 'pairs', modes: [{ levels: 18 }] }]
+  const remote = readStatus({
+    modes: { school: 0, pairs: 0 },
+    stages: { 'school:0': { next: 1, best: 80, cleared: [2] }, 'pairs:0': { next: 5, best: 10, cleared: [4] } },
+  }, games)
+  const edit = record({ modes: {}, stages: {} }, games[0], 0, 1, { cleared: true, score: 50 })
+  const merged = mergeStatus(remote, edit, games)
+  assert.deepEqual(merged.stages['school:0'], { next: 3, best: 80, cleared: [2, 1] })
+  assert.deepEqual(merged.stages['pairs:0'], remote.stages['pairs:0'])
+  assert.deepEqual(merged.modes, remote.modes)
+  assert.deepEqual(mergeStatus(merged, edit, games), merged)
+})
+
+test('cloud saves reject unknown modes, invalid levels and device preferences', () => {
+  const games = [{ id: 'school', modes: [{ levels: 12 }] }]
+  const status = { modes: { school: 0 }, stages: {} }
+  assert.throws(() => readStatus({ ...status, modes: { school: 9 } }, games))
+  assert.throws(() => readStatus({ ...status, stages: { 'school:0': { next: 1, cleared: [13], best: 0 } } }, games))
+  assert.throws(() => readStatus({ ...status, favorites: ['school'] }, games))
 })
 
 test('every parking lesson and sliding lot has a legal solution without overlap', () => {

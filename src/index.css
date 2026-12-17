@@ -80,6 +80,10 @@ button:not(:disabled), input { -webkit-tap-highlight-color: var(--cp-highlight);
   box-shadow: var(--cp-card-shadow);
 }
 .icon svg { width: 22px; height: 22px; }
+.account-button { width: auto; padding: 0 12px; color: var(--cp-accent); }
+.account-summary, .sync-status { display: flex; align-items: center; gap: 12px; overflow-wrap: anywhere; }
+.account-summary { background: var(--cp-surface-soft); border-radius: .625rem; padding: 12px; }
+.account-summary svg, .sync-status svg { color: var(--cp-accent); }
 .primary, .secondary, .plain { min-height: 48px; padding: 8px 16px; font-weight: 700; }
 .primary, .icon.pause { color: var(--cp-accent-fg); background: var(--cp-accent); border-color: var(--cp-accent); }
 .secondary { background: var(--cp-surface-soft); border: 1px solid var(--cp-border); }
@@ -302,6 +306,8 @@ html[data-theme="dark"] .scrim { background: var(--cp-overlay); }
   .filters [aria-label="For two"] .wide-label { display: inline; }
 }
 @media (max-width: 450px) {
+  .account-button { width: 44px; padding: 0; }
+  .account-button span { display: none; }
   .panel { padding: 16px; gap: 12px; }
   .panel-head { gap: 8px; }
   .panel-head h2 { font-size: 1.3rem; }
@@ -322,6 +328,7 @@ html[data-theme="dark"] .scrim { background: var(--cp-overlay); }
   .level-choice small { font-size: 12px; }
 }
 @media (max-width: 349px) {
+  .top:has(.account-button) .brand > span { display: none; }
   .filters { gap: 1px; }
   .filters button { padding-inline: 3px; }
   .filters button[aria-label="Cars"] svg { display: none; }
