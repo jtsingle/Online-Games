@@ -5,6 +5,7 @@ import { record } from '../src/progress.ts'
 import { mergeStatus, readStatus } from '../src/playStatus.ts'
 import { advanceSnake, grove, newSnake } from '../src/games/orchard.ts'
 import { newBricks, serve, tickBricks } from '../src/games/brickEngine.ts'
+import { blockNames, newBlockout, serveBlockout, tickBlockout } from '../src/games/blockoutEngine.ts'
 import { newRun, jump, tickRun, bunnyX } from '../src/games/clouds.ts'
 import { boxChains, chainBoard, chooseColumn, chooseEdge, discOpening, discPuzzles, drawEdge, dropDisc, fourLine, newBoxes } from '../src/games/duels.ts'
 import { bestCluster, cluster, garden, makeMaze, mergeBoards, noMoves, pairBoards, refill, slide } from '../src/games/puzzles.ts'
@@ -387,6 +388,24 @@ test('all 36 brick layouts are distinct and clearable by moving the paddle', () 
     assert.equal(game.status, 'won', `Brick Bounce ${level}`)
   }
   assert.equal(layouts.size, 36)
+})
+
+test('Block Party has 24 named layouts with gentle and classic difficulty', () => {
+  assert.equal(blockNames.length, 24)
+  const layouts = new Set()
+  for (let level = 1; level <= 24; level++) {
+    const gentle = newBlockout(level, 0)
+    const classic = newBlockout(level, 1)
+    layouts.add(gentle.blocks.map(b => `${b.x},${b.y}`).join(':'))
+    assert.equal(gentle.lives, 5)
+    assert.equal(classic.lives, 3)
+    assert.ok(gentle.blocks.length > 0)
+  }
+  assert.equal(layouts.size, 24)
+  const started = serveBlockout(newBlockout(1, 0))
+  assert.equal(started.status, 'moving')
+  assert.ok(started.ball.vy < 0)
+  assert.equal(tickBlockout(started, 1 / 60, started.ball.x).next.status, 'moving')
 })
 
 test('each Cloud Hop route can be finished with single, well-timed jumps', () => {

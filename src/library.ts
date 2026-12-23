@@ -2,6 +2,7 @@ import type { Game } from './model'
 import { Pairs } from './games/Pairs'
 import { Snake } from './games/Snake'
 import { Bricks } from './games/Bricks'
+import { Blockout } from './games/Blockout'
 import { Maze } from './games/Maze'
 import { Bubbles } from './games/Bubbles'
 import { Jigsaw } from './games/Jigsaw'
@@ -13,6 +14,7 @@ import { Sudoku } from './games/Sudoku'
 import { Words } from './games/Words'
 import { classicTargets, pairBoards, targets } from './games/puzzles'
 import { brickPictures } from './games/brickEngine'
+import { blockNames } from './games/blockoutEngine'
 import { boxChains, discPuzzles } from './games/duels'
 import { neighborhoods } from './games/cars/jobs'
 import { lotCount } from './games/cars/lots'
@@ -84,6 +86,15 @@ const originalGames: Game[] = [
       { name: 'Classic', ...extended(24, 24 + brickPictures.length), help: 'A faster ball and three hearts. Striped bricks need two hits.' },
     ],
     levelLabel: level => brickPictures[level - 25]?.name ?? '',
+  },
+  {
+    id: 'blocks', name: 'Block Party', group: 'Arcade', tag: '24 levels', Play: Blockout,
+    how: 'Drag to move the paddle. Bounce the ball and clear every colorful block. Catch stars for a wider paddle!',
+    modes: [
+      { name: 'Gentle', levels: 24, help: 'A wide paddle, a slower ball and five hearts. All levels are made for learning.' },
+      { name: 'Classic', levels: 24, help: 'A quicker ball and three hearts. Later walls have extra-strong blocks.' },
+    ],
+    levelLabel: level => blockNames[level - 1],
   },
   {
     id: 'wash', name: 'Car Wash', group: 'Cars', tag: '20 cars', Play: CarWash,
