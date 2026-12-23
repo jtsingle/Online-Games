@@ -11,6 +11,12 @@
 .brick-keys { display: grid; grid-template-columns: 56px minmax(132px, 160px) 56px; gap: 10px; }
 .brick-keys strong { align-self: center; font-size: 15px; }
 .brick-keys .key { touch-action: none; }
+.blocks { --board: min(100%, 430px, max(212px, (var(--usable) - 260px) * .85)); }
+.blockout-board {
+  aspect-ratio: 320 / 376;
+  background: var(--cp-surface);
+  border: 3px solid color-mix(in srgb, var(--cp-link) 55%, var(--cp-line));
+}
 .sky {
   --cp-fur: var(--cp-surface);
   --cp-ink: var(--cp-text);

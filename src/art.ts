@@ -37,6 +37,7 @@ import gomoku from './art/gomoku.webp'
 
 export const covers = {
   pairs, snake, bricks, maze, bubbles, jigsaw, dots, four, runner, numbers, sudoku, words,
+  blocks: bricks,
   drive, wash, garage, park, truck, delivery,
   race, road, horns, tow, traffic, bus,
   wheels, paddles, three, treasure, picnic, pebbles,

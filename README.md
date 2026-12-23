@@ -84,6 +84,7 @@ All 14 car games have a mode that lets kids take their time. Parking School lets
 | [Animal Pairs](https://jtsingle.github.io/Online-Games/#pairs) | Start with the cards face down. Find 3 to 12 pairs on 18 boards. |
 | [Orchard Snake](https://jtsingle.github.io/Online-Games/#snake) | Swipe or use the arrows. Play 36 orchards in Gentle or Classic, or try Endless. |
 | [Brick Bounce](https://jtsingle.github.io/Online-Games/#bricks) | Launch, then slide the paddle. Stars widen it and hearts add lives. Clear 36 layouts. |
+| [Block Party](https://jtsingle.github.io/Online-Games/#blocks) | Bounce the crystal ball through 24 colorful 3D-style block walls. Drag or use the arrows. |
 | [Maze Trail](https://jtsingle.github.io/Online-Games/#maze) | Guide the fox to a star. Explorer marks your footprints; Scout leaves no trail. |
 | [Bubble Garden](https://jtsingle.github.io/Online-Games/#bubbles) | Pop touching shapes with unlimited or limited moves. |
 | [Picture Puzzles](https://jtsingle.github.io/Online-Games/#jigsaw) | Drag each piece or tap it and its space. Choose from 24 pictures and three sizes. |
